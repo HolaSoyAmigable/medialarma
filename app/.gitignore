@@ -1,1 +1,3 @@
 /build
+# Firebase: archivo de configuración de la app (no es secreto, pero es propio de tu proyecto)
+google-services.json

@@ -1,0 +1,257 @@
+medialarma/
+├── app/
+│   ├── src/
+│   │   ├── androidTest/
+│   │   │   └── java/
+│   │   │       └── com/
+│   │   │           └── medialarma/
+│   │   │               └── app/
+│   │   │                   └── ExampleInstrumentedTest.kt
+│   │   ├── debug/
+│   │   │   ├── res/
+│   │   │   │   └── xml/
+│   │   │   │       └── network_security_config.xml
+│   │   │   └── AndroidManifest.xml
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── medialarma/
+│   │   │   │           └── app/
+│   │   │   │               ├── data/
+│   │   │   │               │   ├── alarm/
+│   │   │   │               │   │   ├── AlarmScheduler.kt
+│   │   │   │               │   │   ├── BootReceiver.kt
+│   │   │   │               │   │   ├── DoseActionReceiver.kt
+│   │   │   │               │   │   ├── DoseAlarmReceiver.kt
+│   │   │   │               │   │   ├── DoseNotifier.kt
+│   │   │   │               │   │   └── ReceiverDependencies.kt
+│   │   │   │               │   ├── hardware/
+│   │   │   │               │   │   ├── AccelerometerMotionRepository.kt
+│   │   │   │               │   │   ├── AndroidBiometricRepository.kt
+│   │   │   │               │   │   └── CameraXCameraRepository.kt
+│   │   │   │               │   ├── local/
+│   │   │   │               │   │   ├── db/
+│   │   │   │               │   │   │   ├── AppDatabase.kt
+│   │   │   │               │   │   │   ├── Daos.kt
+│   │   │   │               │   │   │   └── Entities.kt
+│   │   │   │               │   │   ├── SettingsStore.kt
+│   │   │   │               │   │   └── TokenStore.kt
+│   │   │   │               │   ├── mapper/
+│   │   │   │               │   │   ├── AuthMapper.kt
+│   │   │   │               │   │   ├── CareMapper.kt
+│   │   │   │               │   │   ├── IntakeMapper.kt
+│   │   │   │               │   │   ├── MedicationMapper.kt
+│   │   │   │               │   │   └── ScheduleMapper.kt
+│   │   │   │               │   ├── photo/
+│   │   │   │               │   │   └── PhotoFiles.kt
+│   │   │   │               │   ├── push/
+│   │   │   │               │   │   ├── CaregiverAlertNotifier.kt
+│   │   │   │               │   │   ├── MediAlarmaMessagingService.kt
+│   │   │   │               │   │   └── PushDevices.kt
+│   │   │   │               │   ├── remote/
+│   │   │   │               │   │   ├── dto/
+│   │   │   │               │   │   │   ├── AuthDtos.kt
+│   │   │   │               │   │   │   ├── CareDtos.kt
+│   │   │   │               │   │   │   ├── IntakeDtos.kt
+│   │   │   │               │   │   │   ├── MedicationDtos.kt
+│   │   │   │               │   │   │   ├── ScheduleDtos.kt
+│   │   │   │               │   │   │   └── StatsDtos.kt
+│   │   │   │               │   │   ├── ApiErrorParser.kt
+│   │   │   │               │   │   ├── AuthInterceptor.kt
+│   │   │   │               │   │   ├── MediAlarmaApi.kt
+│   │   │   │               │   │   └── TokenAuthenticator.kt
+│   │   │   │               │   ├── repository/
+│   │   │   │               │   │   ├── AuthRepositoryImpl.kt
+│   │   │   │               │   │   ├── CareRepositoryImpl.kt
+│   │   │   │               │   │   ├── ContactRepositoryImpl.kt
+│   │   │   │               │   │   ├── IntakeRepositoryImpl.kt
+│   │   │   │               │   │   ├── MedicationPhotoRepositoryImpl.kt
+│   │   │   │               │   │   ├── MedicationRepositoryImpl.kt
+│   │   │   │               │   │   ├── ProfileRepositoryImpl.kt
+│   │   │   │               │   │   ├── ScheduleRepositoryImpl.kt
+│   │   │   │               │   │   ├── StatsRepositoryImpl.kt
+│   │   │   │               │   │   └── SupportRepositoriesImpl.kt
+│   │   │   │               │   ├── session/
+│   │   │   │               │   │   └── SessionManager.kt
+│   │   │   │               │   ├── sync/
+│   │   │   │               │   │   ├── LocalChangeListener.kt
+│   │   │   │               │   │   ├── SyncManager.kt
+│   │   │   │               │   │   ├── SyncScheduler.kt
+│   │   │   │               │   │   └── SyncWorker.kt
+│   │   │   │               │   └── system/
+│   │   │   │               ├── di/
+│   │   │   │               │   ├── DataModule.kt
+│   │   │   │               │   ├── HardwareModule.kt
+│   │   │   │               │   ├── NetworkModule.kt
+│   │   │   │               │   └── RepositoryModule.kt
+│   │   │   │               ├── domain/
+│   │   │   │               │   ├── hardware/
+│   │   │   │               │   │   └── Hardware.kt
+│   │   │   │               │   ├── model/
+│   │   │   │               │   │   ├── Adherence.kt
+│   │   │   │               │   │   ├── Care.kt
+│   │   │   │               │   │   ├── Dose.kt
+│   │   │   │               │   │   ├── Intake.kt
+│   │   │   │               │   │   ├── Medication.kt
+│   │   │   │               │   │   ├── Models.kt
+│   │   │   │               │   │   ├── Schedule.kt
+│   │   │   │               │   │   ├── TesterAccount.kt
+│   │   │   │               │   │   └── Today.kt
+│   │   │   │               │   ├── repository/
+│   │   │   │               │   │   ├── AuthRepository.kt
+│   │   │   │               │   │   ├── CareRepository.kt
+│   │   │   │               │   │   ├── ContactRepository.kt
+│   │   │   │               │   │   ├── IntakeRepository.kt
+│   │   │   │               │   │   ├── MedicationPhotoRepository.kt
+│   │   │   │               │   │   ├── MedicationRepository.kt
+│   │   │   │               │   │   ├── ProfileRepository.kt
+│   │   │   │               │   │   ├── ScheduleRepository.kt
+│   │   │   │               │   │   ├── SessionRepository.kt
+│   │   │   │               │   │   ├── StatsRepository.kt
+│   │   │   │               │   │   └── SupportRepositories.kt
+│   │   │   │               │   ├── schedule/
+│   │   │   │               │   │   ├── AdherenceCalculator.kt
+│   │   │   │               │   │   ├── DaysOfWeekCodec.kt
+│   │   │   │               │   │   ├── DoseCalculator.kt
+│   │   │   │               │   │   └── TodayPlanner.kt
+│   │   │   │               │   ├── usecase/
+│   │   │   │               │   │   ├── AuthUseCases.kt
+│   │   │   │               │   │   ├── BiometricUseCases.kt
+│   │   │   │               │   │   ├── CareUseCases.kt
+│   │   │   │               │   │   ├── ContactUseCases.kt
+│   │   │   │               │   │   ├── HistoryUseCases.kt
+│   │   │   │               │   │   ├── MedicationUseCases.kt
+│   │   │   │               │   │   ├── ProfileUseCases.kt
+│   │   │   │               │   │   ├── ScheduleUseCases.kt
+│   │   │   │               │   │   └── TodayUseCases.kt
+│   │   │   │               │   └── validation/
+│   │   │   │               │       └── Validators.kt
+│   │   │   │               ├── presentation/
+│   │   │   │               │   ├── auth/
+│   │   │   │               │   │   ├── LoginScreen.kt
+│   │   │   │               │   │   ├── LoginViewModel.kt
+│   │   │   │               │   │   ├── RegisterScreen.kt
+│   │   │   │               │   │   └── RegisterViewModel.kt
+│   │   │   │               │   ├── camera/
+│   │   │   │               │   │   ├── CameraScreen.kt
+│   │   │   │               │   │   └── CameraViewModel.kt
+│   │   │   │               │   ├── caregiver/
+│   │   │   │               │   │   ├── PatientDetailScreen.kt
+│   │   │   │               │   │   ├── PatientDetailViewModel.kt
+│   │   │   │               │   │   ├── PatientsScreen.kt
+│   │   │   │               │   │   └── PatientsViewModel.kt
+│   │   │   │               │   ├── common/
+│   │   │   │               │   │   ├── Components.kt
+│   │   │   │               │   │   ├── Formatters.kt
+│   │   │   │               │   │   ├── Permissions.kt
+│   │   │   │               │   │   └── UiText.kt
+│   │   │   │               │   ├── contact/
+│   │   │   │               │   │   ├── ContactScreen.kt
+│   │   │   │               │   │   └── ContactViewModel.kt
+│   │   │   │               │   ├── history/
+│   │   │   │               │   │   ├── HistoryScreen.kt
+│   │   │   │               │   │   └── HistoryViewModel.kt
+│   │   │   │               │   ├── lock/
+│   │   │   │               │   │   ├── LockScreen.kt
+│   │   │   │               │   │   └── LockViewModel.kt
+│   │   │   │               │   ├── medications/
+│   │   │   │               │   │   ├── MedicationDetailScreen.kt
+│   │   │   │               │   │   ├── MedicationDetailViewModel.kt
+│   │   │   │               │   │   ├── MedicationFormScreen.kt
+│   │   │   │               │   │   ├── MedicationFormViewModel.kt
+│   │   │   │               │   │   ├── MedicationListScreen.kt
+│   │   │   │               │   │   └── MedicationListViewModel.kt
+│   │   │   │               │   ├── navigation/
+│   │   │   │               │   │   └── AppNavHost.kt
+│   │   │   │               │   ├── profile/
+│   │   │   │               │   │   ├── CaregiversSection.kt
+│   │   │   │               │   │   ├── CaregiversViewModel.kt
+│   │   │   │               │   │   ├── ProfileScreen.kt
+│   │   │   │               │   │   └── ProfileViewModel.kt
+│   │   │   │               │   ├── schedules/
+│   │   │   │               │   │   ├── ScheduleFormScreen.kt
+│   │   │   │               │   │   └── ScheduleFormViewModel.kt
+│   │   │   │               │   ├── session/
+│   │   │   │               │   │   └── SessionViewModel.kt
+│   │   │   │               │   ├── theme/
+│   │   │   │               │   │   ├── Color.kt
+│   │   │   │               │   │   ├── Theme.kt
+│   │   │   │               │   │   └── Type.kt
+│   │   │   │               │   └── today/
+│   │   │   │               │       ├── TodayScreen.kt
+│   │   │   │               │       └── TodayViewModel.kt
+│   │   │   │               ├── MainActivity.kt
+│   │   │   │               └── MediAlarmaApp.kt
+│   │   │   ├── keepRules/
+│   │   │   │   └── rules.keep
+│   │   │   ├── res/
+│   │   │   │   ├── drawable/
+│   │   │   │   │   ├── ic_launcher_background.xml
+│   │   │   │   │   ├── ic_launcher_foreground.xml
+│   │   │   │   │   └── ic_notification.xml
+│   │   │   │   ├── mipmap-anydpi/
+│   │   │   │   │   ├── ic_launcher.xml
+│   │   │   │   │   └── ic_launcher_round.xml
+│   │   │   │   ├── mipmap-hdpi/
+│   │   │   │   │   ├── ic_launcher.webp
+│   │   │   │   │   └── ic_launcher_round.webp
+│   │   │   │   ├── mipmap-mdpi/
+│   │   │   │   │   ├── ic_launcher.webp
+│   │   │   │   │   └── ic_launcher_round.webp
+│   │   │   │   ├── mipmap-xhdpi/
+│   │   │   │   │   ├── ic_launcher.webp
+│   │   │   │   │   └── ic_launcher_round.webp
+│   │   │   │   ├── mipmap-xxhdpi/
+│   │   │   │   │   ├── ic_launcher.webp
+│   │   │   │   │   └── ic_launcher_round.webp
+│   │   │   │   ├── mipmap-xxxhdpi/
+│   │   │   │   │   ├── ic_launcher.webp
+│   │   │   │   │   └── ic_launcher_round.webp
+│   │   │   │   ├── values/
+│   │   │   │   │   ├── colors.xml
+│   │   │   │   │   ├── strings.xml
+│   │   │   │   │   └── themes.xml
+│   │   │   │   └── xml/
+│   │   │   │       ├── backup_rules.xml
+│   │   │   │       └── data_extraction_rules.xml
+│   │   │   └── AndroidManifest.xml
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── medialarma/
+│   │                   └── app/
+│   │                       ├── domain/
+│   │                       │   ├── schedule/
+│   │                       │   │   ├── AdherenceCalculatorTest.kt
+│   │                       │   │   ├── DaysOfWeekCodecTest.kt
+│   │                       │   │   ├── DoseCalculatorTest.kt
+│   │                       │   │   └── TodayPlannerTest.kt
+│   │                       │   ├── usecase/
+│   │                       │   │   └── UseCasesTest.kt
+│   │                       │   └── validation/
+│   │                       │       └── ValidatorsTest.kt
+│   │                       ├── presentation/
+│   │                       │   ├── CareAndContactViewModelTest.kt
+│   │                       │   ├── LoginViewModelTest.kt
+│   │                       │   ├── MedicationFormViewModelTest.kt
+│   │                       │   ├── ScheduleFormViewModelTest.kt
+│   │                       │   ├── SessionViewModelTest.kt
+│   │                       │   └── TodayViewModelTest.kt
+│   │                       ├── testutil/
+│   │                       │   ├── Fakes.kt
+│   │                       │   └── MainDispatcherRule.kt
+│   │                       └── ExampleUnitTest.kt
+│   ├── build.gradle.kts
+│   └── README.md
+├── gradle/
+│   ├── wrapper/
+│   │   ├── gradle-wrapper.jar
+│   │   └── gradle-wrapper.properties
+│   ├── gradle-daemon-jvm.properties
+│   └── libs.versions.toml
+├── build.gradle.kts
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── settings.gradle.kts
+└── tree.txt

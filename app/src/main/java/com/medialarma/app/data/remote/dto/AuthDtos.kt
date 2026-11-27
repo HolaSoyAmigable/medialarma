@@ -7,7 +7,10 @@ data class RegisterRequestDto(
     val email: String,
     val password: String,
     val displayName: String,
-    val timezone: String
+    /** null = no se envía y la API usa America/Mexico_City. */
+    val timezone: String? = null,
+    /** PATIENT o CAREGIVER. */
+    val role: String = "PATIENT"
 )
 
 @Serializable
@@ -25,7 +28,9 @@ data class UserDto(
     val email: String,
     val displayName: String,
     val timezone: String,
-    val createdAt: String
+    val createdAt: String,
+    /** Las cuentas creadas antes de los roles no lo traen: son pacientes. */
+    val role: String = "PATIENT"
 )
 
 @Serializable
@@ -35,6 +40,10 @@ data class TokensDto(
     val tokenType: String,
     val expiresIn: Int
 )
+
+/** Cuerpo de PUT /users/me: los dos campos son obligatorios. */
+@Serializable
+data class UpdateProfileRequestDto(val displayName: String, val timezone: String)
 
 @Serializable
 data class AuthResponseDto(val user: UserDto, val tokens: TokensDto)

@@ -2,9 +2,13 @@ package com.medialarma.app.domain.validation
 
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.time.ZoneId
 import java.util.Locale
 
 object Validators {
+    const val PASSWORD_MIN_BYTES = 8
+    const val PASSWORD_MAX_BYTES = 72
+
     private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     private val DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
@@ -13,9 +17,20 @@ object Validators {
         return v.length <= 254 && EMAIL.matches(v)
     }
 
-    /** La API acepta de 8 a 72 bytes en UTF-8. */
+    /**
+     * Igual que la API: de 8 a 72 bytes en UTF-8 (límite de BCrypt). Se cuentan bytes, no caracteres:
+     * la ñ y las letras con acento ocupan 2, así que "ñandú12" (7 caracteres, 9 bytes) es válida.
+     */
     fun isValidPassword(value: String): Boolean =
-        value.length >= 8 && value.toByteArray(Charsets.UTF_8).size <= 72
+        value.toByteArray(Charsets.UTF_8).size in PASSWORD_MIN_BYTES..PASSWORD_MAX_BYTES
+
+    /**
+     * Zona horaria para el registro: la del teléfono si es un identificador IANA que la API reconoce
+     * (por ejemplo America/Mexico_City). Si no lo es (algunos equipos devuelven "GMT+05:30"), null:
+     * así no se envía y la API usa su zona por defecto en lugar de rechazar el registro.
+     */
+    fun deviceTimezone(id: String = ZoneId.systemDefault().id): String? =
+        id.takeIf { it.contains('/') && it in ZoneId.getAvailableZoneIds() }
 
     fun isValidName(value: String): Boolean = value.trim().length in 1..60
 

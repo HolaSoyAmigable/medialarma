@@ -51,7 +51,7 @@ class TokenAuthenticator(
                 when {
                     r.isSuccessful -> {
                         val tokens = json.decodeFromString<TokensDto>(r.body.string())
-                        tokenStore.save(tokens.accessToken, tokens.refreshToken)
+                        tokenStore.updateTokens(tokens.accessToken, tokens.refreshToken)
                         retry(response, tokens.accessToken)
                     }
                     r.code == 401 -> { tokenStore.clear(); null } // sesión perdida -> login

@@ -13,7 +13,9 @@ data class MedicationDto(
     val active: Boolean,
     val createdAt: String? = null,
     val updatedAt: String? = null,
-    val deletedAt: String? = null
+    val deletedAt: String? = null,
+    /** Cuándo se subió la foto actual; null si no tiene. */
+    val photoUpdatedAt: String? = null
 )
 
 /** Cuerpo de POST y PUT /medications. */

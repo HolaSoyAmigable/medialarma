@@ -1,5 +1,7 @@
 package com.medialarma.app.data.remote
 
+import android.util.Log
+import com.medialarma.app.BuildConfig
 import com.medialarma.app.data.remote.dto.ErrorEnvelopeDto
 import com.medialarma.app.domain.model.AppException
 import kotlinx.coroutines.CancellationException
@@ -18,7 +20,9 @@ class ApiErrorParser(private val json: Json) {
     } catch (e: HttpException) {
         Result.failure(parse(e))
     } catch (e: IOException) {
-        Result.failure(AppException("NETWORK", "No se pudo conectar con el servidor. Revisa tu conexión."))
+        // Solo en debug: deja la causa real en Logcat (filtra por "MediAlarmaApi"). Nunca incluye cuerpos ni tokens.
+        if (BuildConfig.DEBUG) Log.w(TAG, "Error de red hacia ${BuildConfig.API_BASE_URL}", e)
+        Result.failure(AppException(AppException.NETWORK, "No se pudo conectar con el servidor."))
     }
 
     private fun parse(e: HttpException): AppException {
@@ -27,7 +31,11 @@ class ApiErrorParser(private val json: Json) {
         return if (error != null) {
             AppException(error.code, error.message, error.details.orEmpty().associate { it.field to it.issue })
         } else {
-            AppException("HTTP_${e.code()}", "Error del servidor (${e.code()}).")
+            AppException("${AppException.HTTP_PREFIX}${e.code()}", "Error del servidor (${e.code()}).")
         }
+    }
+
+    private companion object {
+        const val TAG = "MediAlarmaApi"
     }
 }

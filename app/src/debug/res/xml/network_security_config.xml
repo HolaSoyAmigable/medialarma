@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo debug: permite HTTP (sin cifrar) hacia cualquier dirección, para probar contra la API local
+  desde el emulador (10.0.2.2) o desde un teléfono físico (IP de la laptop en el Wi-Fi).
+  Release no incluye este archivo y sigue exigiendo HTTPS.
+  Reemplaza a android:usesCleartextTraffic, que quedó obsoleto en Android 17 (API 37).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

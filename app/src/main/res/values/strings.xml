@@ -1,3 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MediAlarma</string>
+
+    <!-- Pestañas -->
+    <string name="tab_today">Hoy</string>
+    <string name="tab_medications">Medicamentos</string>
+    <string name="tab_history">Historial</string>
+    <string name="tab_profile">Perfil</string>
+
+    <!-- Acciones comunes -->
+    <string name="action_accept">Aceptar</string>
+    <string name="action_add">Agregar</string>
+    <string name="action_add_schedule">Agregar horario</string>
+    <string name="action_allow">Permitir</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_delete_account">Eliminar cuenta</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_login">Entrar</string>
+    <string name="action_login_tester">Entrar como tester</string>
+    <string name="action_logout">Cerrar sesión</string>
+    <string name="action_open_settings">Abrir ajustes</string>
+    <string name="action_register">Registrarme</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_skip">Omitir</string>
+    <string name="action_sync_now">Sincronizar ahora</string>
+    <string name="action_taken">Tomada</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_use_device_timezone">Usar la zona del teléfono</string>
+
+    <!-- Campos -->
+    <string name="field_display_name">Nombre</string>
+    <string name="field_email">Correo</string>
+    <string name="field_password">Contraseña</string>
+    <string name="field_password_confirm">Confirmar contraseña</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_dosage">Dosis</string>
+    <string name="field_dosage_hint">Dosis (ej. 500 mg)</string>
+    <string name="field_notes">Notas</string>
+    <string name="field_notes_optional">Notas (opcional)</string>
+    <string name="field_start_date">Fecha de inicio</string>
+    <string name="field_start_date_hint">Fecha de inicio (AAAA-MM-DD)</string>
+    <string name="field_end_date">Fecha de fin</string>
+    <string name="field_end_date_optional">Fecha de fin (opcional, AAAA-MM-DD)</string>
+    <string name="field_status">Estado</string>
+    <string name="field_timezone">Zona horaria</string>
+    <string name="field_timezone_hint">Por ejemplo, America/Mexico_City</string>
+    <string name="value_none">—</string>
+
+    <!-- Errores -->
+    <string name="error_network">No se pudo conectar con el servidor. Revisa tu conexión.</string>
+    <string name="error_server">Error del servidor (%1$s).</string>
+    <string name="error_unknown">Ocurrió un error inesperado.</string>
+    <string name="error_email">Escribe un correo válido</string>
+    <string name="error_password_required">Escribe tu contraseña</string>
+    <string name="error_password_length">La contraseña debe tener entre 8 y 72 caracteres (la ñ y los acentos cuentan como 2)</string>
+    <string name="error_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="error_display_name">Escribe tu nombre (máx. 60 caracteres)</string>
+    <string name="error_tester_password">La cuenta de tester ya existe con otra contraseña. Bórrala de la base de datos o cambia TESTER_PASSWORD.</string>
+    <string name="error_name_length">Escribe el nombre (máx. %1$d caracteres)</string>
+    <string name="error_dosage_length">Escribe la dosis (máx. %1$d caracteres)</string>
+    <string name="error_notes_length">Máximo %1$d caracteres</string>
+    <string name="error_date_format">Usa el formato AAAA-MM-DD</string>
+    <string name="error_end_before_start">No puede ser anterior al inicio</string>
+    <string name="error_days_required">Elige al menos un día</string>
+    <string name="error_schedule_quota">Este medicamento ya tiene el máximo de %1$d horarios</string>
+    <string name="error_timezone">Usa un identificador de zona válido, por ejemplo America/Mexico_City</string>
+    <string name="error_timezone_device">La zona del teléfono no es un identificador válido; escríbela a mano.</string>
+
+    <!-- Inicio de sesión y registro -->
+    <string name="login_subtitle">Inicia sesión</string>
+    <string name="login_go_register">¿No tienes cuenta? Regístrate</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_go_login">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Hoy -->
+    <string name="today_title">Hoy</string>
+    <string name="today_empty">No tienes tomas programadas para hoy.\nAgrega horarios desde la pestaña Medicamentos.</string>
+    <string name="today_overdue">Atrasada</string>
+    <string name="today_status_taken_at">Tomada a las %1$s</string>
+    <string name="today_notifications_banner">Activa las notificaciones para recibir el aviso de cada toma.</string>
+    <string name="today_exact_alarms_banner">Para que los avisos suenen a la hora exacta, permite \"Alarmas y recordatorios\" en los ajustes. Sin ese permiso pueden retrasarse unos minutos.</string>
+
+    <!-- Estados de una toma -->
+    <string name="status_taken">Tomada</string>
+    <string name="status_skipped">Omitida</string>
+    <string name="status_missed">Olvidada</string>
+
+    <!-- Medicamentos -->
+    <string name="medications_title">Mis medicamentos</string>
+    <string name="medications_empty">Aún no tienes medicamentos.\nToca \"Agregar\" para registrar el primero.</string>
+    <string name="medication_active">Activo</string>
+    <string name="medication_inactive">Inactivo</string>
+    <string name="medication_deleted">Medicamento eliminado</string>
+    <string name="medication_not_found">Este medicamento ya no existe.</string>
+    <string name="medication_detail_title">Detalle</string>
+    <string name="medication_new_title">Nuevo medicamento</string>
+    <string name="medication_edit_title">Editar medicamento</string>
+    <string name="medication_delete_title">Eliminar medicamento</string>
+    <string name="medication_delete_message">¿Seguro que quieres eliminarlo? Se borrarán también sus horarios. Su historial de tomas se conserva.</string>
+
+    <!-- Horarios -->
+    <string name="schedules_title">Horarios</string>
+    <string name="schedules_empty">Sin horarios. Agrega uno para recibir avisos.</string>
+    <string name="schedules_inactive_hint">El medicamento está inactivo: sus horarios no generan avisos.</string>
+    <string name="schedule_new_title">Nuevo horario</string>
+    <string name="schedule_edit_title">Editar horario</string>
+    <string name="schedule_not_found">Este horario ya no existe.</string>
+    <string name="schedule_time_label">Hora</string>
+    <string name="schedule_days_label">Días</string>
+    <string name="schedule_delete_title">Eliminar horario</string>
+    <string name="schedule_delete_message">¿Eliminar el horario de las %1$s?</string>
+    <string name="days_every_day">Todos los días</string>
+    <string name="days_weekdays">Lunes a viernes</string>
+    <!-- Lunes a domingo; X es miércoles para no confundirlo con martes -->
+    <string-array name="days_short">
+        <item>L</item>
+        <item>M</item>
+        <item>X</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+
+    <!-- Historial y estadísticas -->
+    <string name="history_title">Historial</string>
+    <string name="history_range_days">%1$d días</string>
+    <string name="history_list_title">Tomas registradas</string>
+    <string name="history_empty">No hay tomas registradas en este periodo.</string>
+    <string name="stats_title">Cumplimiento</string>
+    <string name="stats_percent">%1$.1f %%</string>
+    <string name="stats_counts">%1$d tomadas · %2$d omitidas · %3$d olvidadas (de %4$d)</string>
+    <string name="stats_no_data">Todavía no hay tomas registradas en este periodo.</string>
+    <string name="stats_error">No se pudieron calcular las estadísticas.</string>
+    <string name="stats_offline">Calculado con los datos del teléfono (sin conexión o con cambios sin sincronizar).</string>
+
+    <!-- Perfil -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_saved">Cambios guardados</string>
+    <string name="profile_sync_requested">Sincronización solicitada: se hará en cuanto haya conexión.</string>
+    <string name="profile_logout_warning">Al cerrar sesión se borran del teléfono los cambios que aún no se sincronizaron.</string>
+    <string name="profile_delete_title">Eliminar cuenta</string>
+    <string name="profile_delete_message">Se borrarán tu cuenta, tus medicamentos, horarios e historial. Esta acción no se puede deshacer.</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_channel_name">Tomas de medicamentos</string>
+    <string name="notif_channel_description">Avisos a la hora de cada toma</string>
+    <string name="notif_title">Hora de tu %1$s</string>
+    <string name="notif_text">%1$s · programada a las %2$s</string>
+
+    <!-- ===================== Unidad 4: roles, hardware, push y contacto ===================== -->
+    <string name="tab_patients">Pacientes</string>
+
+    <string name="action_capture">Tomar foto</string>
+    <string name="action_change_photo">Cambiar foto</string>
+    <string name="action_take_photo">Agregar foto</string>
+    <string name="action_save_and_photo">Guardar y tomar foto</string>
+    <string name="action_contact">Contáctame</string>
+    <string name="action_link">Vincular</string>
+    <string name="action_send">Enviar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_unlock">Desbloquear</string>
+
+    <!-- Roles -->
+    <string name="register_role_label">¿Cómo usarás MediAlarma?</string>
+    <string name="role_patient">Paciente</string>
+    <string name="role_caregiver">Cuidador</string>
+    <string name="role_patient_hint">Registras tus medicamentos y te recordamos cada toma.</string>
+    <string name="role_caregiver_hint">Te vinculas con un paciente usando su código y te avisamos si omite una toma.</string>
+
+    <!-- Permisos -->
+    <string name="permission_permanently_denied">Lo negaste antes y Android ya no muestra la pregunta. Actívalo en Ajustes &gt; Permisos.</string>
+
+    <!-- Cámara -->
+    <string name="camera_title">Foto del medicamento</string>
+    <string name="camera_hint">Enfoca la caja o el frasco para reconocerlo después. La foto se sube al servidor al sincronizar.</string>
+    <string name="camera_permission_rationale">Para tomar la foto del medicamento, MediAlarma necesita usar la cámara. Solo se usa en esta pantalla.</string>
+    <string name="camera_saving">Guardando…</string>
+    <string name="camera_error_open">No se pudo abrir la cámara.</string>
+    <string name="camera_error_capture">No se pudo tomar la foto. Intenta de nuevo.</string>
+    <string name="photo_content_description">Foto del medicamento</string>
+
+    <!-- Biometría -->
+    <string name="biometric_lock_title">Bloqueo con huella o rostro</string>
+    <string name="biometric_lock_hint">Pide tu huella, rostro o PIN al abrir la app para proteger tus datos de salud.</string>
+    <string name="biometric_prompt_title">MediAlarma</string>
+    <string name="biometric_prompt_enable_subtitle">Confirma para activar el bloqueo</string>
+    <string name="biometric_prompt_unlock_subtitle">Desbloquea para ver tus datos</string>
+    <string name="biometric_enabled">Bloqueo activado.</string>
+    <string name="biometric_unavailable">Este teléfono no tiene huella, rostro ni bloqueo de pantalla disponibles.</string>
+    <string name="biometric_none_enrolled">No tienes una huella, rostro o bloqueo de pantalla registrados. Regístralos en Ajustes y vuelve a intentarlo.</string>
+    <string name="lock_title">MediAlarma está bloqueada</string>
+    <string name="lock_message">Usa tu huella, rostro o el PIN del teléfono para continuar.</string>
+
+    <!-- Acelerómetro -->
+    <string name="today_shake_hint">Agita el teléfono para marcar como tomada: %1$s de las %2$s.</string>
+    <string name="today_shake_confirmed">%1$s marcada como tomada.</string>
+
+    <!-- Paciente: cuidadores -->
+    <string name="caregivers_title">Mis cuidadores</string>
+    <string name="caregivers_hint">Un cuidador ve tus tomas y recibe un aviso si omites u olvidas una. Para vincularlo, genera un código y compártelo.</string>
+    <string name="caregivers_empty">Todavía no tienes cuidadores.</string>
+    <string name="caregivers_generate_code">Generar código</string>
+    <string name="caregivers_code_expires">Vence: %1$s. Solo se puede usar una vez.</string>
+    <string name="caregivers_share_text">Mi código de MediAlarma para que seas mi cuidador: %1$s</string>
+    <string name="caregivers_remove">Quitar cuidador</string>
+    <string name="caregivers_remove_message">%1$s dejará de ver tus tomas y de recibir avisos.</string>
+
+    <!-- Cuidador: pacientes -->
+    <string name="patients_title">Mis pacientes</string>
+    <string name="patients_link_title">Vincular un paciente</string>
+    <string name="patients_link_hint">Pídele a tu paciente el código de 6 caracteres que aparece en su Perfil.</string>
+    <string name="field_link_code">Código</string>
+    <string name="error_link_code">El código tiene 6 caracteres</string>
+    <string name="patients_linked">Ahora acompañas a %1$s.</string>
+    <string name="patients_empty">Aún no acompañas a ningún paciente.</string>
+    <string name="patients_notifications_rationale">Activa las notificaciones para enterarte cuando un paciente omita u olvide una toma.</string>
+    <string name="patients_remove">Dejar de acompañar</string>
+    <string name="patients_remove_message">Ya no verás las tomas de %1$s ni recibirás sus avisos.</string>
+    <string name="patient_detail_title">Paciente</string>
+    <string name="patient_detail_adherence">Cumplimiento (últimos 7 días)</string>
+    <string name="patient_detail_counts">Tomadas: %1$d · Omitidas: %2$d · Olvidadas: %3$d</string>
+    <string name="patient_detail_intakes">Tomas registradas</string>
+    <string name="patient_detail_no_intakes">No hay tomas registradas en los últimos 7 días.</string>
+
+    <!-- Push -->
+    <string name="push_channel_name">Avisos de pacientes</string>
+    <string name="push_channel_description">Cuando un paciente que acompañas omite u olvida una toma.</string>
+
+    <!-- Contáctame (cambia estos datos por los tuyos) -->
+    <string name="contact_title">Contáctame</string>
+    <string name="contact_intro">¿Dudas, fallas o sugerencias? Escríbeme y te respondo al correo que dejes.</string>
+    <string name="field_message">Mensaje</string>
+    <string name="error_contact_name">Escribe tu nombre (máx. %1$d caracteres)</string>
+    <string name="error_contact_message">Escribe tu mensaje (máx. %1$d caracteres)</string>
+    <string name="contact_sent">¡Mensaje enviado! Gracias.</string>
+    <string name="contact_direct">O contáctame directamente</string>
+    <string name="contact_by_email">Correo</string>
+    <string name="contact_by_phone">Llamar</string>
+    <string name="contact_by_whatsapp">WhatsApp</string>
+    <string name="contact_no_app">No hay una app instalada para esto.</string>
+    <string name="contact_email" translatable="false">soporte@medialarma.app</string>
+    <string name="contact_phone" translatable="false">+529610000000</string>
+    <!-- Solo dígitos, con código de país y sin "+" (formato de wa.me) -->
+    <string name="contact_whatsapp" translatable="false">529610000000</string>
+    <string name="contact_email_subject">MediAlarma: contacto</string>
+    <string name="contact_whatsapp_text">Hola, te escribo desde MediAlarma.</string>
 </resources>
