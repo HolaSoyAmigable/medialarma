@@ -25,6 +25,12 @@ En un **teléfono físico** cambia la URL de debug por la IP de la laptop en tu 
 `app/src/debug/res/xml/network_security_config.xml` (referenciado desde `app/src/debug/AndroidManifest.xml`).
 `release` no incluye ese archivo y exige HTTPS.
 
+**Red local (Android 17):** con `targetSdk` 37, Android bloquea por defecto las conexiones a direcciones de la red
+local (como `10.0.2.2` o `192.168.x.x`) si la app no tiene el permiso `ACCESS_LOCAL_NETWORK`. El fallo aparece como
+un *timeout* al conectar, no como error de HTTP. La variante `debug` declara ese permiso en
+`app/src/debug/AndroidManifest.xml` y lo pide al abrir la app: hay que **permitirlo** ("Dispositivos cercanos").
+Si lo negaste, actívalo en Ajustes → Apps → MediAlarma → Permisos. `release` usa el dominio público y no lo necesita.
+
 ## Cómo ejecutar
 
 1. Levanta la API (ver el README de `medialarma-api`). Comprueba en el navegador `http://localhost:8080/api/v1/health`.

@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Solo debug: Android 17 bloquea el acceso a la red local (10.x, 192.168.x, …) a las apps con targetSdk 37
+      si no tienen este permiso en tiempo de ejecución. Hace falta para llegar a la API local
+      (10.0.2.2 en el emulador o la IP de la laptop). Release usa el dominio público y no lo necesita.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <!-- Solo debug: permite HTTP hacia la API local (ver res/xml/network_security_config.xml) -->
     <application android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>
