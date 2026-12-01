@@ -7,4 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Paleta de Figma (la usa el tema XML; en Compose están en theme/Color.kt) -->
+    <color name="ma_background">#FFF4F7F7</color>
+    <color name="ma_primary">#FF00696D</color>
 </resources>

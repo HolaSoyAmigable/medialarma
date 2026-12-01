@@ -9,17 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,16 +20,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
 import com.medialarma.app.presentation.common.EmptyState
+import com.medialarma.app.presentation.common.ItemSpacing
 import com.medialarma.app.presentation.common.LoadingState
-import com.medialarma.app.presentation.common.UiText
+import com.medialarma.app.presentation.common.MaDateField
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
+import com.medialarma.app.presentation.common.MaTextField
+import com.medialarma.app.presentation.common.MaTopBar
+import com.medialarma.app.presentation.common.ScreenPadding
+import com.medialarma.app.presentation.common.SwitchRow
 import com.medialarma.app.presentation.common.asString
+import com.medialarma.app.presentation.common.toLocalDateOrNull
 
-/** Formulario reutilizable: crea si no hay id en la ruta y edita si lo hay. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Figma 2.5. Formulario reutilizable: crea si no hay id en la ruta y edita si lo hay. */
 @Composable
 fun MedicationFormScreen(
     onBack: () -> Unit,
@@ -55,16 +55,11 @@ fun MedicationFormScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(if (state.isEditing) R.string.medication_edit_title else R.string.medication_new_title))
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                }
+            MaTopBar(
+                title = stringResource(if (state.isEditing) R.string.medication_edit_title else R.string.medication_new_title),
+                onBack = onBack
             )
         }
     ) { padding ->
@@ -72,63 +67,91 @@ fun MedicationFormScreen(
             state.isLoading -> LoadingState(Modifier.padding(padding))
             state.notFound -> EmptyState(stringResource(R.string.medication_not_found), Modifier.padding(padding))
             else -> Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding, top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(ItemSpacing)
             ) {
-                FormField(state.name, viewModel::onNameChange, stringResource(R.string.field_name), state.nameError)
-                FormField(state.dosage, viewModel::onDosageChange, stringResource(R.string.field_dosage_hint), state.dosageError)
-                FormField(
-                    state.notes, viewModel::onNotesChange, stringResource(R.string.field_notes_optional), state.notesError,
-                    singleLine = false
+                MaTextField(
+                    value = state.name,
+                    onValueChange = viewModel::onNameChange,
+                    label = stringResource(R.string.field_name),
+                    error = state.nameError?.asString()
                 )
-                FormField(state.startDate, viewModel::onStartDateChange, stringResource(R.string.field_start_date_hint), state.startDateError)
-                FormField(state.endDate, viewModel::onEndDateChange, stringResource(R.string.field_end_date_optional), state.endDateError)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.medication_active))
-                    Switch(checked = state.active, onCheckedChange = viewModel::onActiveChange)
+                MaTextField(
+                    value = state.dosage,
+                    onValueChange = viewModel::onDosageChange,
+                    label = stringResource(R.string.field_dosage),
+                    helper = stringResource(R.string.field_dosage_helper),
+                    error = state.dosageError?.asString()
+                )
+                MaTextField(
+                    value = state.notes,
+                    onValueChange = viewModel::onNotesChange,
+                    label = stringResource(R.string.field_notes_optional),
+                    error = state.notesError?.asString(),
+                    singleLine = false,
+                    minLines = 2
+                )
+                // Fechas con calendario: se tocan y se elige el día (no hay que escribir el formato).
+                val startDate = state.startDate.toLocalDateOrNull()
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                    MaDateField(
+                        value = startDate,
+                        onValueChange = { date -> date?.let { viewModel.onStartDateChange(it.toString()) } },
+                        label = stringResource(R.string.field_start_short),
+                        dialogTitle = stringResource(R.string.date_picker_start_title),
+                        error = state.startDateError?.asString(),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MaDateField(
+                        value = state.endDate.toLocalDateOrNull(),
+                        onValueChange = { date -> viewModel.onEndDateChange(date?.toString().orEmpty()) },
+                        label = stringResource(R.string.field_end_short),
+                        placeholder = stringResource(R.string.field_end_placeholder),
+                        dialogTitle = stringResource(R.string.date_picker_end_title),
+                        error = state.endDateError?.asString(),
+                        minDate = startDate,
+                        clearText = stringResource(R.string.action_clear_end_date),
+                        modifier = Modifier.weight(1f)
+                    )
                 }
+                SwitchRow(
+                    title = stringResource(R.string.medication_remind),
+                    subtitle = null,
+                    checked = state.active,
+                    onCheckedChange = viewModel::onActiveChange
+                )
 
-                Button(
-                    onClick = { viewModel.onSaveClick() },
-                    enabled = !state.isSaving,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.action_save))
-                }
-                // Al registrar un medicamento se puede tomar la foto de la caja (se sube a la API al sincronizar).
-                if (!state.isEditing) {
-                    OutlinedButton(
-                        onClick = { viewModel.onSaveClick(withPhoto = true) },
-                        enabled = !state.isSaving,
+                if (state.isEditing) {
+                    MaButton(
+                        text = stringResource(R.string.action_save),
+                        onClick = { viewModel.onSaveClick() },
+                        loading = state.isSaving,
+                        icon = Icons.Filled.Check,
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.action_save_and_photo))
-                    }
+                    )
+                } else {
+                    // Al registrar un medicamento se puede tomar la foto de la caja (se sube a la API al sincronizar).
+                    MaButton(
+                        text = stringResource(R.string.action_save_and_photo),
+                        onClick = { viewModel.onSaveClick(withPhoto = true) },
+                        loading = state.isSaving,
+                        icon = Icons.Filled.PhotoCamera,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    MaButton(
+                        text = stringResource(R.string.action_save_without_photo),
+                        onClick = { viewModel.onSaveClick() },
+                        enabled = !state.isSaving,
+                        style = MaButtonStyle.Secondary,
+                        icon = Icons.Filled.Check,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
     }
-}
-
-@Composable
-private fun FormField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    error: UiText?,
-    singleLine: Boolean = true
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it.asString()) } },
-        singleLine = singleLine,
-        modifier = Modifier.fillMaxWidth()
-    )
 }

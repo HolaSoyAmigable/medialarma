@@ -5,47 +5,63 @@ import android.os.Build
 import android.provider.Settings
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Switch
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
-import androidx.fragment.app.FragmentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
 import com.medialarma.app.data.hardware.ActivityBiometricHost
 import com.medialarma.app.domain.model.Role
-import com.medialarma.app.presentation.common.ErrorState
-import com.medialarma.app.presentation.common.findActivity
-import com.medialarma.app.presentation.common.LoadingState
+import com.medialarma.app.presentation.common.Avatar
+import com.medialarma.app.presentation.common.BannerKind
+import com.medialarma.app.presentation.common.ConfirmDialog
+import com.medialarma.app.presentation.common.ItemSpacing
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
+import com.medialarma.app.presentation.common.MaCard
+import com.medialarma.app.presentation.common.MaTextField
+import com.medialarma.app.presentation.common.MaTopBar
+import com.medialarma.app.presentation.common.ScreenPadding
+import com.medialarma.app.presentation.common.SectionTitle
+import com.medialarma.app.presentation.common.StatusChip
+import com.medialarma.app.presentation.common.SwitchRow
 import com.medialarma.app.presentation.common.asString
+import com.medialarma.app.presentation.common.findActivity
+import com.medialarma.app.presentation.theme.StatusColors
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onLogout: () -> Unit,
@@ -59,140 +75,177 @@ fun ProfileScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.profile_title)) }) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { MaTopBar(stringResource(R.string.profile_title)) }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing)
         ) {
             when {
-                state.isLoading -> LoadingState(Modifier.fillMaxWidth())
-                state.loadError != null -> ErrorState(
-                    message = state.loadError?.asString().orEmpty(),
-                    onRetry = viewModel::load,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                else -> {
-                    Text(state.email, style = MaterialTheme.typography.titleMedium)
-                    state.role?.let { role ->
-                        AssistChip(
-                            onClick = {},
-                            label = {
-                                Text(stringResource(if (role == Role.PATIENT) R.string.role_patient else R.string.role_caregiver))
-                            }
-                        )
-                    }
-                    OutlinedTextField(
-                        value = state.displayName,
-                        onValueChange = viewModel::onNameChange,
-                        label = { Text(stringResource(R.string.field_display_name)) },
-                        isError = state.nameError != null,
-                        supportingText = state.nameError?.let { { Text(it.asString()) } },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.timezone,
-                        onValueChange = viewModel::onTimezoneChange,
-                        label = { Text(stringResource(R.string.field_timezone)) },
-                        isError = state.timezoneError != null,
-                        supportingText = {
-                            Text(state.timezoneError?.asString() ?: stringResource(R.string.field_timezone_hint))
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    TextButton(onClick = viewModel::onUseDeviceTimezone) {
-                        Text(stringResource(R.string.action_use_device_timezone))
-                    }
-                    state.message?.let { Text(it.asString(), color = MaterialTheme.colorScheme.primary) }
-                    state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
-                    Button(onClick = viewModel::onSaveClick, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.action_save))
-                    }
+                state.isLoading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
+                state.loadError != null -> MaBanner(
+                    text = state.loadError?.asString().orEmpty(),
+                    kind = BannerKind.Error,
+                    actionText = stringResource(R.string.action_retry),
+                    actionStyle = MaButtonStyle.Secondary,
+                    onAction = viewModel::load
+                )
+                else -> ProfileHeader(state.displayName, state.email, state.role)
             }
 
-            HorizontalDivider()
+            // ---- Paciente: cuidadores y código para vincular (Figma 2.9) ----
+            if (state.role == Role.PATIENT) CaregiversSection()
 
-            if (state.role == Role.PATIENT) {
-                CaregiversSection()
-                HorizontalDivider()
+            // ---- Mis datos (Figma 3.3) ----
+            if (!state.isLoading && state.loadError == null) {
+                SectionTitle(stringResource(R.string.profile_data_title))
+                MaTextField(
+                    value = state.displayName,
+                    onValueChange = viewModel::onNameChange,
+                    label = stringResource(R.string.field_display_name),
+                    error = state.nameError?.asString()
+                )
+                MaTextField(
+                    value = state.timezone,
+                    onValueChange = viewModel::onTimezoneChange,
+                    label = stringResource(R.string.field_timezone),
+                    helper = stringResource(R.string.field_timezone_hint),
+                    error = state.timezoneError?.asString()
+                )
+                MaButton(
+                    text = stringResource(R.string.action_use_device_timezone),
+                    onClick = viewModel::onUseDeviceTimezone,
+                    style = MaButtonStyle.Text,
+                    icon = Icons.Filled.Public
+                )
+                state.message?.let { MaBanner(text = it.asString(), icon = Icons.Filled.CheckCircle) }
+                state.error?.let { MaBanner(text = it.asString(), kind = BannerKind.Error) }
+                MaButton(
+                    text = stringResource(R.string.action_save_changes),
+                    onClick = viewModel::onSaveClick,
+                    loading = state.isSaving,
+                    icon = Icons.Filled.Check,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             // ---- Seguridad: bloqueo con huella o rostro ----
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.biometric_lock_title), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(R.string.biometric_lock_hint), style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(
+            MaCard {
+                SwitchRow(
+                    title = stringResource(R.string.biometric_lock_title),
+                    subtitle = stringResource(R.string.biometric_lock_hint),
+                    icon = Icons.Filled.Lock,
                     checked = state.biometricLock,
                     onCheckedChange = { enabled ->
-                        val activity = context.findActivity() as? FragmentActivity ?: return@Switch
+                        val activity = context.findActivity() as? FragmentActivity ?: return@SwitchRow
                         viewModel.onBiometricLockChange(
                             enabled, ActivityBiometricHost(activity), biometricTitle, biometricSubtitle
                         )
                     }
                 )
             }
-            HorizontalDivider()
 
             // Disponibles aunque el perfil no cargue (por ejemplo, sin conexión).
             if (state.role == Role.PATIENT) {
-                OutlinedButton(onClick = viewModel::onSyncNow, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.action_sync_now))
+                MaCard(onClick = viewModel::onSyncNow) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.action_sync_now), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.sync_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
-            OutlinedButton(onClick = onContact, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_contact))
-            }
-            OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_logout))
-            }
-            Button(
-                onClick = viewModel::onDeleteClick,
-                enabled = !state.isDeleting && !state.isLoading && state.loadError == null,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            MaButton(
+                text = stringResource(R.string.action_contact),
+                onClick = onContact,
+                style = MaButtonStyle.Secondary,
+                icon = Icons.AutoMirrored.Filled.Chat,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.action_delete_account))
-            }
+            )
+            MaButton(
+                text = stringResource(R.string.action_logout),
+                onClick = onLogout,
+                style = MaButtonStyle.Text,
+                icon = Icons.AutoMirrored.Filled.Logout,
+                modifier = Modifier.fillMaxWidth()
+            )
             Text(
                 stringResource(R.string.profile_logout_warning),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            MaButton(
+                text = stringResource(R.string.action_delete_account),
+                onClick = viewModel::onDeleteClick,
+                enabled = !state.isDeleting && !state.isLoading && state.loadError == null,
+                style = MaButtonStyle.DangerOutline,
+                icon = Icons.Filled.Delete,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
 
     if (state.showBiometricEnroll) {
-        AlertDialog(
-            onDismissRequest = viewModel::onBiometricEnrollDismiss,
-            title = { Text(stringResource(R.string.biometric_lock_title)) },
-            text = { Text(stringResource(R.string.biometric_none_enrolled)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.onBiometricEnrollDismiss()
-                    context.startActivity(biometricEnrollIntent())
-                }) { Text(stringResource(R.string.action_open_settings)) }
+        ConfirmDialog(
+            title = stringResource(R.string.biometric_lock_title),
+            message = stringResource(R.string.biometric_none_enrolled),
+            confirmText = stringResource(R.string.action_open_settings),
+            icon = Icons.Filled.Fingerprint,
+            danger = false,
+            onConfirm = {
+                viewModel.onBiometricEnrollDismiss()
+                context.startActivity(biometricEnrollIntent())
             },
-            dismissButton = {
-                TextButton(onClick = viewModel::onBiometricEnrollDismiss) { Text(stringResource(R.string.action_cancel)) }
-            }
+            onDismiss = viewModel::onBiometricEnrollDismiss
         )
     }
 
     if (state.showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onDeleteDismiss,
-            title = { Text(stringResource(R.string.profile_delete_title)) },
-            text = { Text(stringResource(R.string.profile_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = viewModel::onDeleteConfirm) { Text(stringResource(R.string.action_delete_account)) }
-            },
-            dismissButton = { TextButton(onClick = viewModel::onDeleteDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        ConfirmDialog(
+            title = stringResource(R.string.profile_delete_title),
+            message = stringResource(R.string.profile_delete_message),
+            confirmText = stringResource(R.string.action_delete_account),
+            icon = Icons.Filled.Delete,
+            onConfirm = viewModel::onDeleteConfirm,
+            onDismiss = viewModel::onDeleteDismiss
         )
+    }
+}
+
+/** Tarjeta con iniciales, nombre, correo y el rol (Figma 2.9 / 3.3). */
+@Composable
+private fun ProfileHeader(name: String, email: String, role: Role?) {
+    MaCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Avatar(name.ifBlank { email }, size = 64.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(name, style = MaterialTheme.typography.titleLarge)
+                Text(email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (role != null) {
+                    StatusChip(
+                        text = stringResource(if (role == Role.PATIENT) R.string.role_patient else R.string.role_caregiver),
+                        icon = if (role == Role.PATIENT) Icons.Filled.Medication else Icons.Filled.Groups,
+                        colors = StatusColors(
+                            MaterialTheme.colorScheme.onPrimaryContainer,
+                            MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -5,15 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +24,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
 import com.medialarma.app.data.hardware.ActivityBiometricHost
+import com.medialarma.app.presentation.common.BannerKind
+import com.medialarma.app.presentation.common.IconBadge
+import com.medialarma.app.presentation.common.ItemSpacing
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
+import com.medialarma.app.presentation.common.ScreenPadding
 import com.medialarma.app.presentation.common.asString
 import com.medialarma.app.presentation.common.findActivity
 
@@ -51,20 +54,37 @@ fun LockScreen(
     LaunchedEffect(Unit) { unlock() } // el diálogo aparece solo al abrir
     LaunchedEffect(state.unlocked) { if (state.unlocked) onUnlocked() }
 
-    Scaffold { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(64.dp))
-            Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.lock_message), textAlign = TextAlign.Center)
-            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
-            Button(onClick = { unlock() }, enabled = !state.isAuthenticating, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_unlock))
-            }
-            TextButton(onClick = onLogout) { Text(stringResource(R.string.action_logout)) }
+            IconBadge(Icons.Filled.Lock, size = 120.dp, circle = true)
+            Text(
+                stringResource(R.string.lock_title),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                stringResource(R.string.lock_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            state.error?.let { MaBanner(text = it.asString(), kind = BannerKind.Error) }
+            MaButton(
+                text = stringResource(R.string.action_unlock),
+                onClick = { unlock() },
+                loading = state.isAuthenticating,
+                icon = Icons.Filled.Lock,
+                modifier = Modifier.fillMaxWidth()
+            )
+            MaButton(
+                text = stringResource(R.string.action_logout),
+                onClick = onLogout,
+                style = MaButtonStyle.Text
+            )
         }
     }
 }

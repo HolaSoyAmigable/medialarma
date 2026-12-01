@@ -9,15 +9,6 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -25,9 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -105,25 +96,32 @@ fun rememberPermissionState(permission: String, onResult: (Boolean) -> Unit = {}
     return state
 }
 
-/** Tarjeta que explica para qué es el permiso, o que lleva a Ajustes si se negó para siempre. */
+/**
+ * Aviso que explica para qué es el permiso (Figma 2.2 / 3.1) o, si se negó para siempre, lleva a Ajustes
+ * (Figma 4.4).
+ */
 @Composable
-fun PermissionCard(state: PermissionState, rationale: String, modifier: Modifier = Modifier) {
+fun PermissionCard(
+    state: PermissionState,
+    rationale: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    actionText: String? = null,
+    icon: ImageVector? = null
+) {
     if (state.status == PermissionStatus.GRANTED) return
     val permanent = state.status == PermissionStatus.PERMANENTLY_DENIED
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(rationale, style = MaterialTheme.typography.bodyMedium)
-            if (permanent) {
-                Text(stringResource(R.string.permission_permanently_denied), style = MaterialTheme.typography.bodySmall)
-            }
-            Button(onClick = state::request) {
-                Text(stringResource(if (permanent) R.string.action_open_settings else R.string.action_allow))
-            }
-        }
-    }
+    MaBanner(
+        text = if (permanent) stringResource(R.string.permission_permanently_denied) else rationale,
+        title = title,
+        icon = icon,
+        kind = if (permanent) BannerKind.Warning else BannerKind.Info,
+        actionText = if (permanent) stringResource(R.string.action_open_settings)
+        else actionText ?: stringResource(R.string.action_allow),
+        actionStyle = if (permanent) MaButtonStyle.Secondary else MaButtonStyle.Primary,
+        onAction = state::request,
+        modifier = modifier
+    )
 }
 
 fun openAppSettings(context: Context) {

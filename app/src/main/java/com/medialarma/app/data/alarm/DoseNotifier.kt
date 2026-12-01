@@ -82,6 +82,7 @@ class DoseNotifier(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.ma_primary)) // verde azulado de Figma
             .setContentTitle(context.getString(R.string.notif_title, medicationName))
             .setContentText(context.getString(R.string.notif_text, dosage, time))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -1,36 +1,51 @@
 package com.medialarma.app.presentation.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
 import com.medialarma.app.domain.model.Role
+import com.medialarma.app.presentation.common.BannerKind
+import com.medialarma.app.presentation.common.ItemSpacing
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
+import com.medialarma.app.presentation.common.MaTextField
+import com.medialarma.app.presentation.common.MaTopBar
+import com.medialarma.app.presentation.common.ScreenPadding
 import com.medialarma.app.presentation.common.asString
 
+/** Figma 1.3: el rol se elige con dos tarjetas grandes (icono, nombre y frase corta), no con una lista. */
 @Composable
 fun RegisterScreen(
     onGoToLogin: () -> Unit,
@@ -38,87 +53,124 @@ fun RegisterScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { MaTopBar(stringResource(R.string.register_title), onBack = onGoToLogin) }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing)
         ) {
-            Text(stringResource(R.string.register_title), style = MaterialTheme.typography.headlineMedium)
-
-            Text(stringResource(R.string.register_role_label), style = MaterialTheme.typography.titleSmall)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                val roles = listOf(Role.PATIENT to R.string.role_patient, Role.CAREGIVER to R.string.role_caregiver)
-                roles.forEachIndexed { index, (role, label) ->
-                    SegmentedButton(
-                        selected = state.role == role,
-                        onClick = { viewModel.onRoleChange(role) },
-                        shape = SegmentedButtonDefaults.itemShape(index, roles.size)
-                    ) { Text(stringResource(label)) }
-                }
+            Text(stringResource(R.string.register_role_label), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                RoleCard(
+                    title = stringResource(R.string.role_patient),
+                    subtitle = stringResource(R.string.role_patient_short),
+                    icon = Icons.Filled.Medication,
+                    selected = state.role == Role.PATIENT,
+                    onClick = { viewModel.onRoleChange(Role.PATIENT) },
+                    modifier = Modifier.weight(1f)
+                )
+                RoleCard(
+                    title = stringResource(R.string.role_caregiver),
+                    subtitle = stringResource(R.string.role_caregiver_short),
+                    icon = Icons.Filled.Groups,
+                    selected = state.role == Role.CAREGIVER,
+                    onClick = { viewModel.onRoleChange(Role.CAREGIVER) },
+                    modifier = Modifier.weight(1f)
+                )
             }
             Text(
                 stringResource(if (state.role == Role.PATIENT) R.string.role_patient_hint else R.string.role_caregiver_hint),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            OutlinedTextField(
+            MaTextField(
                 value = state.displayName,
                 onValueChange = viewModel::onNameChange,
-                label = { Text(stringResource(R.string.field_display_name)) },
-                isError = state.nameError != null,
-                supportingText = state.nameError?.let { { Text(it.asString()) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.field_display_name),
+                error = state.nameError?.asString()
             )
-            OutlinedTextField(
+            MaTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
-                label = { Text(stringResource(R.string.field_email)) },
-                isError = state.emailError != null,
-                supportingText = state.emailError?.let { { Text(it.asString()) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.field_email),
+                placeholder = stringResource(R.string.field_email_placeholder),
+                error = state.emailError?.asString(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
-            OutlinedTextField(
+            MaTextField(
                 value = state.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = { Text(stringResource(R.string.field_password)) },
-                isError = state.passwordError != null,
-                supportingText = state.passwordError?.let { { Text(it.asString()) } },
+                label = stringResource(R.string.field_password),
+                helper = stringResource(R.string.field_password_helper),
+                error = state.passwordError?.asString(),
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
-            OutlinedTextField(
+            MaTextField(
                 value = state.confirmPassword,
                 onValueChange = viewModel::onConfirmChange,
-                label = { Text(stringResource(R.string.field_password_confirm)) },
-                isError = state.confirmError != null,
-                supportingText = state.confirmError?.let { { Text(it.asString()) } },
+                label = stringResource(R.string.field_password_confirm),
+                error = state.confirmError?.asString(),
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
 
-            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
+            state.error?.let { MaBanner(text = it.asString(), kind = BannerKind.Error) }
 
-            Button(
+            MaButton(
+                text = stringResource(R.string.action_register),
                 onClick = viewModel::onRegisterClick,
-                enabled = !state.isLoading,
+                loading = state.isLoading,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isLoading) CircularProgressIndicator(modifier = Modifier.padding(2.dp)) else Text(stringResource(R.string.action_register))
+            )
+            MaButton(
+                text = stringResource(R.string.register_go_login),
+                onClick = onGoToLogin,
+                style = MaButtonStyle.Text,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun RoleCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) colors.primaryContainer else colors.surface,
+        border = BorderStroke(if (selected) 3.dp else 1.5.dp, if (selected) colors.primary else colors.outline),
+        modifier = modifier.heightIn(min = 120.dp)
+    ) {
+        Box(Modifier.padding(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(icon, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(28.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
-            TextButton(onClick = onGoToLogin, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.register_go_login))
+            if (selected) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.align(Alignment.TopEnd).size(28.dp)
+                )
             }
         }
     }

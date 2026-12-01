@@ -1,58 +1,82 @@
 package com.medialarma.app.presentation.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.dp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+/**
+ * Paleta fija de Figma. No se usan los colores dinámicos de Android 12+ ni el modo oscuro: el diseño y los
+ * contrastes se verificaron solo con esta paleta clara.
+ */
+private val ColorScheme = lightColorScheme(
+    primary = Teal40,
+    onPrimary = Surface,
+    primaryContainer = Teal90,
+    onPrimaryContainer = Teal10,
+    inversePrimary = Teal90,
+    secondary = Teal40,
+    onSecondary = Surface,
+    secondaryContainer = Teal90,
+    onSecondaryContainer = Teal10,
+    tertiary = Amber40,
+    onTertiary = Surface,
+    tertiaryContainer = Amber95,
+    onTertiaryContainer = Amber40,
+    background = Background,
+    onBackground = Ink,
+    surface = Surface,
+    onSurface = Ink,
+    surfaceVariant = Neutral95,
+    onSurfaceVariant = InkVariant,
+    surfaceTint = Teal40,
+    inverseSurface = InkInverse,
+    inverseOnSurface = OnInkInverse,
+    error = Red40,
+    onError = Surface,
+    errorContainer = Red95,
+    onErrorContainer = Red40,
+    outline = Outline,
+    outlineVariant = OutlineVariant,
+    scrim = Ink,
+    surfaceBright = Surface,
+    surfaceDim = Background,
+    surfaceContainerLowest = Surface,
+    surfaceContainerLow = Surface,
+    surfaceContainer = Surface,
+    surfaceContainerHigh = Surface,
+    surfaceContainerHighest = Neutral95 // pista del interruptor apagado y carátula del reloj
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val Shapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),  // chips de estado
+    small = RoundedCornerShape(12.dp),      // campos de texto
+    medium = RoundedCornerShape(16.dp),     // botones y tarjetas
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp)  // diálogos
 )
+
+private val LocalStatusColors = staticCompositionLocalOf { MediAlarmaStatusColors() }
+
+/** Acceso a los colores de estado: `MediAlarmaTheme.status.taken`, etc. */
+object MediAlarmaTheme {
+    val status: MediAlarmaStatusColors
+        @Composable @ReadOnlyComposable get() = LocalStatusColors.current
+}
 
 @Composable
-fun MediAlarmaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+fun MediAlarmaTheme(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalStatusColors provides MediAlarmaStatusColors()) {
+        MaterialTheme(
+            colorScheme = ColorScheme,
+            typography = Typography,
+            shapes = Shapes,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }

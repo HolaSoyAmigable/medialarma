@@ -10,36 +10,45 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
+import com.medialarma.app.presentation.common.BannerKind
+import com.medialarma.app.presentation.common.ItemSpacing
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaTextField
+import com.medialarma.app.presentation.common.MaTopBar
+import com.medialarma.app.presentation.common.ScreenPadding
 import com.medialarma.app.presentation.common.asString
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Figma 1.4: formulario corto y tres accesos directos grandes (correo, llamada y WhatsApp). */
 @Composable
 fun ContactScreen(
     onBack: () -> Unit,
@@ -53,76 +62,96 @@ fun ContactScreen(
     val subject = stringResource(R.string.contact_email_subject)
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.contact_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                }
-            )
-        }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { MaTopBar(stringResource(R.string.contact_title), onBack = onBack) }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing)
         ) {
-            Text(stringResource(R.string.contact_intro), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.contact_intro),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-            OutlinedTextField(
+            MaTextField(
                 value = state.name,
                 onValueChange = viewModel::onNameChange,
-                label = { Text(stringResource(R.string.field_display_name)) },
-                isError = state.nameError != null,
-                supportingText = state.nameError?.let { { Text(it.asString()) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.field_display_name),
+                error = state.nameError?.asString()
             )
-            OutlinedTextField(
+            MaTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
-                label = { Text(stringResource(R.string.field_email)) },
-                isError = state.emailError != null,
-                supportingText = state.emailError?.let { { Text(it.asString()) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.field_email),
+                placeholder = stringResource(R.string.field_email_placeholder),
+                error = state.emailError?.asString(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
-            OutlinedTextField(
+            MaTextField(
                 value = state.message,
                 onValueChange = viewModel::onMessageChange,
-                label = { Text(stringResource(R.string.field_message)) },
-                isError = state.messageError != null,
-                supportingText = state.messageError?.let { { Text(it.asString()) } },
-                minLines = 4,
+                label = stringResource(R.string.field_message),
+                error = state.messageError?.asString(),
+                singleLine = false,
+                minLines = 4
+            )
+            if (state.sent) {
+                MaBanner(text = stringResource(R.string.contact_sent), icon = Icons.Filled.CheckCircle)
+            }
+            state.error?.let { MaBanner(text = it.asString(), kind = BannerKind.Error) }
+            MaButton(
+                text = stringResource(R.string.action_send),
+                onClick = viewModel::onSendClick,
+                loading = state.isSending,
+                icon = Icons.Filled.Mail,
                 modifier = Modifier.fillMaxWidth()
             )
-            if (state.sent) Text(stringResource(R.string.contact_sent), color = MaterialTheme.colorScheme.primary)
-            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
-            Button(onClick = viewModel::onSendClick, enabled = !state.isSending, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_send))
-            }
 
-            HorizontalDivider()
-            Text(stringResource(R.string.contact_direct), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.contact_direct), style = MaterialTheme.typography.labelMedium)
 
             // Intents implícitos: abren la app de correo, el marcador o WhatsApp del teléfono.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                ContactTile(stringResource(R.string.contact_by_email), Icons.Filled.Mail, Modifier.weight(1f)) {
                     context.launch(
                         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
                             .putExtra(Intent.EXTRA_SUBJECT, subject)
                     )
-                }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.contact_by_email)) }
-                OutlinedButton(onClick = {
+                }
+                ContactTile(stringResource(R.string.contact_by_phone), Icons.Filled.Call, Modifier.weight(1f)) {
                     context.launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
-                }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.contact_by_phone)) }
+                }
+                ContactTile(stringResource(R.string.contact_by_whatsapp), Icons.AutoMirrored.Filled.Chat, Modifier.weight(1f)) {
+                    val text = Uri.encode(context.getString(R.string.contact_whatsapp_text))
+                    context.launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$whatsapp?text=$text")))
+                }
             }
-            OutlinedButton(onClick = {
-                val text = Uri.encode(context.getString(R.string.contact_whatsapp_text))
-                context.launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$whatsapp?text=$text")))
-            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.contact_by_whatsapp)) }
+        }
+    }
+}
+
+/** Acceso directo tonal: icono arriba y etiqueta abajo, 80 dp de alto. */
+@Composable
+private fun ContactTile(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier.heightIn(min = 80.dp)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         }
     }
 }

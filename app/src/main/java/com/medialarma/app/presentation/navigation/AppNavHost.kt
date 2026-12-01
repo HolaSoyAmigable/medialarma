@@ -3,15 +3,20 @@ package com.medialarma.app.presentation.navigation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +26,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -84,13 +91,13 @@ private data class Tab(val route: String, @StringRes val label: Int, val icon: I
 
 private val PATIENT_TABS = listOf(
     Tab(Routes.TODAY, R.string.tab_today, Icons.Filled.Home),
-    Tab(Routes.LIST, R.string.tab_medications, Icons.AutoMirrored.Filled.List),
-    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.DateRange),
+    Tab(Routes.LIST, R.string.tab_medications, Icons.Filled.Medication),
+    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.CalendarMonth),
     Tab(Routes.PROFILE, R.string.tab_profile, Icons.Filled.Person)
 )
 
 private val CAREGIVER_TABS = listOf(
-    Tab(Routes.PATIENTS, R.string.tab_patients, Icons.Filled.Face),
+    Tab(Routes.PATIENTS, R.string.tab_patients, Icons.Filled.Groups),
     Tab(Routes.PROFILE, R.string.tab_profile, Icons.Filled.Person)
 )
 
@@ -267,24 +274,44 @@ private fun NavGraphBuilder.caregiverGraph(navController: NavHostController, onL
     composable(Routes.CONTACT) { ContactScreen(onBack = { navController.popBackStack() }) }
 }
 
+/** Barra inferior de Figma: iconos de 28 dp, etiqueta siempre visible y pestaña activa con indicador y negritas. */
 @Composable
 private fun BottomBar(navController: NavHostController, tabs: List<Tab>, currentRoute: String?) {
     val root = tabs.first().route
-    NavigationBar {
-        tabs.forEach { tab ->
-            NavigationBarItem(
-                selected = currentRoute == tab.route,
-                onClick = {
-                    navController.navigate(tab.route) {
-                        // Al cambiar de pestaña no se acumula la pila y se conserva el estado de cada una.
-                        popUpTo(root) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label)) }
-            )
+    val colors = MaterialTheme.colorScheme
+    Column {
+        HorizontalDivider(color = colors.outlineVariant)
+        NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
+            tabs.forEach { tab ->
+                val selected = currentRoute == tab.route
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = {
+                        navController.navigate(tab.route) {
+                            // Al cambiar de pestaña no se acumula la pila y se conserva el estado de cada una.
+                            popUpTo(root) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null, modifier = Modifier.size(28.dp)) },
+                    label = {
+                        Text(
+                            stringResource(tab.label),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    },
+                    alwaysShowLabel = true,
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = colors.onPrimaryContainer,
+                        selectedTextColor = colors.onSurface,
+                        indicatorColor = colors.primaryContainer,
+                        unselectedIconColor = colors.onSurfaceVariant,
+                        unselectedTextColor = colors.onSurfaceVariant
+                    )
+                )
+            }
         }
     }
 }

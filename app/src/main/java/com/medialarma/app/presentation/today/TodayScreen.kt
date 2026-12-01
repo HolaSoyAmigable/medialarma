@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,23 +18,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -55,15 +55,24 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.medialarma.app.R
 import com.medialarma.app.domain.model.IntakeStatus
 import com.medialarma.app.domain.model.TodayItem
+import com.medialarma.app.presentation.common.EmptyState
+import com.medialarma.app.presentation.common.ItemSpacing
+import com.medialarma.app.presentation.common.LoadingState
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
+import com.medialarma.app.presentation.common.MaCard
+import com.medialarma.app.presentation.common.MaTopBar
 import com.medialarma.app.presentation.common.PermissionCard
 import com.medialarma.app.presentation.common.PermissionStatus
-import com.medialarma.app.presentation.common.rememberPermissionState
-import com.medialarma.app.presentation.common.EmptyState
-import com.medialarma.app.presentation.common.LoadingState
+import com.medialarma.app.presentation.common.ScreenPadding
+import com.medialarma.app.presentation.common.StatusChip
 import com.medialarma.app.presentation.common.formatHm
 import com.medialarma.app.presentation.common.formatLong
+import com.medialarma.app.presentation.common.rememberPermissionState
+import com.medialarma.app.presentation.theme.MediAlarmaTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Figma 2.1 (Hoy) y 2.2 (permiso de avisos y "Deshacer"). */
 @Composable
 fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,40 +110,52 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.today_title))
-                        state.date?.let {
-                            Text(it.formatLong(), style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            )
-        }
+        topBar = { MaTopBar(stringResource(R.string.today_title)) }
     ) { padding ->
         if (state.isLoading) {
             LoadingState(Modifier.padding(padding))
             return@Scaffold
         }
+        val resources = LocalContext.current.resources
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing)
         ) {
+            state.date?.let { date ->
+                item {
+                    Text(
+                        resources.getQuantityString(
+                            R.plurals.today_doses_count, state.items.size, date.formatLong(), state.items.size
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 notifications.status != PermissionStatus.GRANTED
             ) {
-                item { PermissionCard(notifications, stringResource(R.string.today_notifications_banner)) }
+                item {
+                    PermissionCard(
+                        state = notifications,
+                        rationale = stringResource(R.string.today_notifications_banner),
+                        title = stringResource(R.string.today_notifications_title),
+                        actionText = stringResource(R.string.action_allow_notifications),
+                        icon = Icons.Filled.NotificationsActive
+                    )
+                }
             }
             if (!exactAlarmsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 item {
-                    PermissionBanner(
+                    MaBanner(
+                        title = stringResource(R.string.today_exact_alarms_title),
                         text = stringResource(R.string.today_exact_alarms_banner),
-                        action = stringResource(R.string.action_open_settings),
-                        onClick = {
+                        icon = Icons.Filled.Alarm,
+                        actionText = stringResource(R.string.action_open_settings),
+                        onAction = {
                             context.startActivity(
                                 Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
                                     .setData(Uri.parse("package:${context.packageName}"))
@@ -146,14 +167,15 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
 
             state.doseToConfirm?.let { dose ->
                 item {
-                    ShakeHint(
-                        stringResource(R.string.today_shake_hint, dose.dose.medication.name, dose.dose.time.formatHm())
+                    MaBanner(
+                        text = stringResource(R.string.today_shake_hint, dose.dose.medication.name, dose.dose.time.formatHm()),
+                        icon = Icons.Filled.Vibration
                     )
                 }
             }
 
             if (state.items.isEmpty()) {
-                item { EmptyState(stringResource(R.string.today_empty)) }
+                item { EmptyState(stringResource(R.string.today_empty), icon = Icons.Filled.Medication) }
             } else {
                 items(state.items, key = { "${it.dose.medication.id}|${it.dose.scheduledAt}" }) { item ->
                     DoseCard(
@@ -168,83 +190,75 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
     }
 }
 
+/**
+ * Figma 2.1: hora en 32 sp, nombre y dosis; el estado siempre con icono + texto + color. Las tomas atrasadas
+ * llevan borde ámbar. Tras registrar aparece "Deshacer".
+ */
 @Composable
 private fun DoseCard(item: TodayItem, onTaken: () -> Unit, onSkipped: () -> Unit, onUndo: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val status = MediAlarmaTheme.status
+    val intake = item.intake
+    val late = intake == null && item.isOverdue
+    MaCard(
+        border = if (late) BorderStroke(2.dp, status.late.content)
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(item.dose.time.formatHm(), style = MaterialTheme.typography.headlineLarge)
+            Column(Modifier.weight(1f)) {
+                Text(item.dose.medication.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    item.dose.time.formatHm(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    item.dose.medication.dosage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Column(Modifier.weight(1f)) {
-                    Text(item.dose.medication.name, style = MaterialTheme.typography.titleMedium)
-                    Text(item.dose.medication.dosage, style = MaterialTheme.typography.bodyMedium)
-                }
             }
+        }
 
-            val intake = item.intake
-            if (intake == null) {
-                if (item.isOverdue) {
-                    Text(
-                        stringResource(R.string.today_overdue),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onTaken, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.action_taken))
-                    }
-                    OutlinedButton(onClick = onSkipped, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.action_skip))
-                    }
-                }
+        if (intake == null) {
+            if (late) {
+                StatusChip(
+                    stringResource(R.string.today_status_late, item.dose.time.formatHm()),
+                    Icons.Filled.Warning,
+                    status.late
+                )
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val (text, color) = when (intake.status) {
-                        IntakeStatus.TAKEN -> stringResource(
-                            R.string.today_status_taken_at,
-                            intake.takenAt?.formatHm() ?: item.dose.time.formatHm()
-                        ) to MaterialTheme.colorScheme.primary
-                        IntakeStatus.SKIPPED -> stringResource(R.string.status_skipped) to MaterialTheme.colorScheme.outline
-                        IntakeStatus.MISSED -> stringResource(R.string.status_missed) to MaterialTheme.colorScheme.error
-                    }
-                    Text(text, color = color, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onUndo) { Text(stringResource(R.string.action_undo)) }
-                }
+                StatusChip(stringResource(R.string.status_pending), Icons.Filled.Schedule, status.neutral)
             }
-        }
-    }
-}
-
-@Composable
-private fun ShakeHint(text: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
-    ) {
-        Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(Icons.Filled.Refresh, contentDescription = null)
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun PermissionBanner(text: String, action: String, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onClick) { Text(action) }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                MaButton(
+                    text = stringResource(R.string.action_taken),
+                    onClick = onTaken,
+                    icon = Icons.Filled.Check,
+                    modifier = Modifier.weight(1f)
+                )
+                MaButton(
+                    text = stringResource(R.string.action_skip),
+                    onClick = onSkipped,
+                    style = MaButtonStyle.Secondary,
+                    icon = Icons.Filled.Close,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        } else {
+            when (intake.status) {
+                IntakeStatus.TAKEN -> StatusChip(
+                    stringResource(
+                        R.string.today_status_taken_at,
+                        intake.takenAt?.formatHm() ?: item.dose.time.formatHm()
+                    ),
+                    Icons.Filled.Check,
+                    status.taken
+                )
+                IntakeStatus.SKIPPED -> StatusChip(stringResource(R.string.status_skipped), Icons.Filled.Close, status.neutral)
+                IntakeStatus.MISSED -> StatusChip(stringResource(R.string.status_missed), Icons.Filled.Warning, status.missed)
+            }
+            MaButton(
+                text = stringResource(R.string.action_undo),
+                onClick = onUndo,
+                style = MaButtonStyle.Text,
+                icon = Icons.AutoMirrored.Filled.Undo
+            )
         }
     }
 }

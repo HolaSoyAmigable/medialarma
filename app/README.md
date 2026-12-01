@@ -71,11 +71,35 @@ com.medialarma.app
   `SyncManager` lo envía. Las fotos se guardan como archivo y se suben (PUT `/medications/{id}/photo`) al sincronizar.
 - **Versiones:** todas en el catálogo `gradle/libs.versions.toml`.
 
+## Diseño de la interfaz (Figma)
+
+Las pantallas siguen el archivo de Figma del proyecto (páginas "📱 Pantallas", "🧩 Componentes" y
+"📘 Guía de estilo"), pensado para personas mayores: Diseño Centrado en el Usuario, accesible y ergonómico.
+
+- **Tema** (`presentation/theme/`): paleta fija de Figma (primario `#00696D`, fondo `#F4F7F7`, estados tomada,
+  atrasada, omitida y olvidada), sin colores dinámicos ni modo oscuro porque los contrastes (AA/AAA) se
+  verificaron solo con esa paleta. Escala tipográfica ampliada: texto base de 18 sp y nunca menos de 16 sp.
+- **Componentes** (`presentation/common/DesignSystem.kt`): `MaTopBar` (título de 28 sp y Atrás de 56 dp),
+  `MaDateField` (en `DateField.kt`: campo que abre un calendario y muestra la fecha como 30/11/2026),
+  `MaButton` (56 dp de alto; Primario, Secundario, Tonal, Texto y Peligro), `MaTextField` (etiqueta arriba,
+  caja de 60 dp, borde de 3 dp al enfocar o con error y mensaje con icono), `MaCard`, `MaBanner`, `StatusChip`
+  (estado con icono + texto + color), `SwitchRow`, `Avatar`, `ConfirmDialog` y la barra inferior con iconos de
+  28 dp y etiquetas siempre visibles.
+- **Iconos:** `material-icons-extended` (medicina, cámara, vibración, deshacer, sincronizar…).
+- Las barras del sistema usan iconos oscuros siempre, aunque el teléfono esté en modo oscuro.
+
+Diferencias con Figma que se dejaron a propósito:
+
+- Los días de la semana usan **X** para miércoles (Figma muestra "M M"), para no confundirlo con martes.
+- La lista de medicamentos no muestra los horarios de cada uno, la tarjeta de paciente no muestra "1 toma omitida
+  hoy" y "Sincronizar ahora" no muestra la hora de la última sincronización: esos datos no llegan a esas pantallas.
+- En el detalle del paciente no está el botón "Llamar": la app no tiene el teléfono del paciente.
+
 ## Roles y navegación
 
 | Rol | Pestañas | Qué puede hacer |
 |---|---|---|
-| Paciente | Hoy · Medicamentos · Historial · Perfil | Medicamentos con foto, horarios, alarmas, registrar tomas (botones, notificación o agitando), historial y cumplimiento; generar código para su cuidador |
+| Paciente | Hoy · Medicinas · Historial · Perfil | Medicamentos con foto, horarios, alarmas, registrar tomas (botones, notificación o agitando), historial y cumplimiento; generar código para su cuidador |
 | Cuidador | Pacientes · Perfil | Vincular pacientes con su código de 6 caracteres; ver su cumplimiento y sus tomas de 7 días; recibir push cuando omiten u olvidan una toma |
 
 La navegación se elige según el rol guardado en la sesión. Cada rol tiene su propio `NavHost`: al iniciar o

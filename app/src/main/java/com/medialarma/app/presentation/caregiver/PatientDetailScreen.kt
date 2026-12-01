@@ -2,25 +2,25 @@ package com.medialarma.app.presentation.caregiver
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,15 +31,25 @@ import com.medialarma.app.R
 import com.medialarma.app.domain.model.Adherence
 import com.medialarma.app.domain.model.IntakeStatus
 import com.medialarma.app.domain.model.PatientIntake
+import com.medialarma.app.presentation.common.BannerKind
 import com.medialarma.app.presentation.common.ErrorState
+import com.medialarma.app.presentation.common.ItemSpacing
 import com.medialarma.app.presentation.common.LoadingState
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaCard
+import com.medialarma.app.presentation.common.MaTopBar
+import com.medialarma.app.presentation.common.ScreenPadding
+import com.medialarma.app.presentation.common.SectionTitle
+import com.medialarma.app.presentation.common.StatusChip
 import com.medialarma.app.presentation.common.asString
 import com.medialarma.app.presentation.common.formatHm
 import com.medialarma.app.presentation.common.formatShortDateTime
+import com.medialarma.app.presentation.theme.MediAlarmaTheme
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
-/** Se abre desde la lista o al tocar el aviso push "Toma no realizada". */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Figma 3.2. Se abre desde la lista o al tocar el aviso push "Toma no realizada". */
 @Composable
 fun PatientDetailScreen(
     onBack: () -> Unit,
@@ -52,16 +62,19 @@ fun PatientDetailScreen(
         onPauseOrDispose { }
     }
 
+    // La toma omitida u olvidada más reciente de hoy se destaca arriba, como en el aviso push.
+    val todayAlert = remember(state.intakes) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        state.intakes
+            .filter { it.status != IntakeStatus.TAKEN && it.scheduledAt.atZone(zone).toLocalDate() == today }
+            .maxByOrNull { it.scheduledAt }
+    }
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(state.patientName ?: stringResource(R.string.patient_detail_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                }
-            )
+            MaTopBar(state.patientName ?: stringResource(R.string.patient_detail_title), onBack = onBack)
         }
     ) { padding ->
         when {
@@ -70,13 +83,33 @@ fun PatientDetailScreen(
                 ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load, modifier = Modifier.padding(padding))
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding, top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(ItemSpacing)
             ) {
+                todayAlert?.let { intake ->
+                    item {
+                        MaBanner(
+                            title = stringResource(
+                                if (intake.status == IntakeStatus.MISSED) R.string.patient_alert_missed
+                                else R.string.patient_alert_skipped,
+                                intake.medicationName,
+                                intake.scheduledAt.formatHm()
+                            ),
+                            text = stringResource(R.string.patient_alert_hint),
+                            kind = BannerKind.Error
+                        )
+                    }
+                }
                 state.adherence?.let { item { AdherenceCard(it) } }
-                item { Text(stringResource(R.string.patient_detail_intakes), style = MaterialTheme.typography.titleMedium) }
+                item { SectionTitle(stringResource(R.string.patient_detail_intakes)) }
                 if (state.intakes.isEmpty()) {
-                    item { Text(stringResource(R.string.patient_detail_no_intakes)) }
+                    item {
+                        Text(
+                            stringResource(R.string.patient_detail_no_intakes),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 } else {
                     items(state.intakes, key = { it.id }) { IntakeRow(it) }
                 }
@@ -85,39 +118,48 @@ fun PatientDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdherenceCard(adherence: Adherence) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.patient_detail_adherence), style = MaterialTheme.typography.titleMedium)
-            Text(
-                adherence.percent?.let { "${it.roundToInt()} %" } ?: stringResource(R.string.value_none),
-                style = MaterialTheme.typography.headlineMedium
-            )
-            Text(
-                stringResource(R.string.patient_detail_counts, adherence.taken, adherence.skipped, adherence.missed),
-                style = MaterialTheme.typography.bodyMedium
-            )
+    val status = MediAlarmaTheme.status
+    MaCard {
+        Text(stringResource(R.string.patient_detail_adherence), style = MaterialTheme.typography.titleMedium)
+        Text(
+            adherence.percent?.let { stringResource(R.string.stats_percent_int, it.roundToInt()) }
+                ?: stringResource(R.string.value_none),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusChip(stringResource(R.string.chip_taken_count, adherence.taken.toInt()), Icons.Filled.Check, status.taken)
+            StatusChip(stringResource(R.string.chip_skipped_count, adherence.skipped.toInt()), Icons.Filled.Close, status.neutral)
+            StatusChip(stringResource(R.string.chip_missed_count, adherence.missed.toInt()), Icons.Filled.Warning, status.missed)
         }
     }
 }
 
 @Composable
 private fun IntakeRow(intake: PatientIntake) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp)) {
+    val status = MediAlarmaTheme.status
+    MaCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(intake.medicationName, style = MaterialTheme.typography.titleSmall)
-                Text(intake.scheduledAt.formatShortDateTime(), style = MaterialTheme.typography.bodySmall)
+                Text(intake.medicationName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    intake.scheduledAt.formatShortDateTime(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            val (text, color) = when (intake.status) {
-                IntakeStatus.TAKEN -> stringResource(
-                    R.string.today_status_taken_at, (intake.takenAt ?: intake.scheduledAt).formatHm()
-                ) to MaterialTheme.colorScheme.primary
-                IntakeStatus.SKIPPED -> stringResource(R.string.status_skipped) to MaterialTheme.colorScheme.outline
-                IntakeStatus.MISSED -> stringResource(R.string.status_missed) to MaterialTheme.colorScheme.error
+            when (intake.status) {
+                IntakeStatus.TAKEN -> StatusChip(
+                    stringResource(R.string.status_taken_at, (intake.takenAt ?: intake.scheduledAt).formatHm()),
+                    Icons.Filled.Check,
+                    status.taken
+                )
+                IntakeStatus.SKIPPED -> StatusChip(stringResource(R.string.status_skipped), Icons.Filled.Close, status.neutral)
+                IntakeStatus.MISSED -> StatusChip(stringResource(R.string.status_missed), Icons.Filled.Warning, status.missed)
             }
-            Text(text, color = color, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
