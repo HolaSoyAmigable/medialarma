@@ -34,8 +34,11 @@ data class ProfileUiState(
     val email: String = "",
     val displayName: String = "",
     val timezone: String = "",
+    /** Opcional: con él, sus cuidadores pueden llamarle desde la app. */
+    val phone: String = "",
     val nameError: UiText? = null,
     val timezoneError: UiText? = null,
+    val phoneError: UiText? = null,
     val isSaving: Boolean = false,
     /** Mensaje breve tras una acción (guardado, sincronización pedida). */
     val message: UiText? = null,
@@ -114,7 +117,8 @@ class ProfileViewModel @Inject constructor(
                             isLoading = false,
                             email = user.email,
                             displayName = user.displayName,
-                            timezone = user.timezone
+                            timezone = user.timezone,
+                            phone = user.phone.orEmpty()
                         )
                     }
                 }
@@ -124,6 +128,7 @@ class ProfileViewModel @Inject constructor(
 
     fun onNameChange(v: String) = _uiState.update { it.copy(displayName = v, nameError = null, message = null) }
     fun onTimezoneChange(v: String) = _uiState.update { it.copy(timezone = v, timezoneError = null, message = null) }
+    fun onPhoneChange(v: String) = _uiState.update { it.copy(phone = v, phoneError = null, message = null) }
 
     fun onUseDeviceTimezone() {
         val zone = deviceTimezone()
@@ -138,19 +143,21 @@ class ProfileViewModel @Inject constructor(
         if (s.isSaving) return
         val nameError = if (!Validators.isValidName(s.displayName)) uiText(R.string.error_display_name) else null
         val timezoneError = if (Validators.deviceTimezone(s.timezone.trim()) == null) uiText(R.string.error_timezone) else null
-        if (nameError != null || timezoneError != null) {
-            _uiState.update { it.copy(nameError = nameError, timezoneError = timezoneError) }
+        val phoneError = if (!Validators.isValidPhone(s.phone)) uiText(R.string.error_phone) else null
+        if (nameError != null || timezoneError != null || phoneError != null) {
+            _uiState.update { it.copy(nameError = nameError, timezoneError = timezoneError, phoneError = phoneError) }
             return
         }
         _uiState.update { it.copy(isSaving = true, error = null, message = null) }
         viewModelScope.launch {
-            updateProfile(s.displayName, s.timezone)
+            updateProfile(s.displayName, s.timezone, s.phone)
                 .onSuccess { user ->
                     _uiState.update {
                         it.copy(
                             isSaving = false,
                             displayName = user.displayName,
                             timezone = user.timezone,
+                            phone = user.phone.orEmpty(),
                             message = uiText(R.string.profile_saved)
                         )
                     }

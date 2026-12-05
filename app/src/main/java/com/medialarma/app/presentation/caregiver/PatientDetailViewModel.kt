@@ -24,6 +24,8 @@ data class PatientDetailUiState(
     val isLoading: Boolean = true,
     val error: UiText? = null,
     val patientName: String? = null,
+    /** Teléfono que el paciente compartió en su perfil (botón "Llamar"); null si no tiene. */
+    val patientPhone: String? = null,
     val adherence: Adherence? = null,
     /** Más recientes primero. */
     val intakes: List<PatientIntake> = emptyList()
@@ -48,7 +50,7 @@ class PatientDetailViewModel @Inject constructor(
         _uiState.update { it.copy(isLoading = it.adherence == null, error = null) }
         val (from, to) = lastDays(DAYS)
         viewModelScope.launch {
-            val name = async { getPatients().getOrNull()?.firstOrNull { it.id == patientId }?.displayName }
+            val patient = async { getPatients().getOrNull()?.firstOrNull { it.id == patientId } }
             val adherence = async { getAdherence(patientId, from, to) }
             val intakes = async { getIntakes(patientId, from, to) }
             val adherenceResult = adherence.await()
@@ -58,7 +60,8 @@ class PatientDetailViewModel @Inject constructor(
                 it.copy(
                     isLoading = false,
                     error = error?.toUiText(),
-                    patientName = name.await() ?: it.patientName,
+                    patientName = patient.await()?.displayName ?: it.patientName,
+                    patientPhone = patient.await()?.phone ?: it.patientPhone,
                     adherence = adherenceResult.getOrNull() ?: it.adherence,
                     intakes = intakesResult.getOrNull()?.sortedByDescending { i -> i.scheduledAt } ?: it.intakes
                 )

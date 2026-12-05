@@ -40,7 +40,9 @@ class StatsRepositoryImpl @Inject constructor(
 
     private suspend fun calculateLocally(from: Instant, to: Instant): Adherence {
         val intakes = database.intakeDao().getBetween(from.toEpochMilli(), to.toEpochMilli()).map { it.toDomain() }
-        val names = database.medicationDao().getAll().associate { it.id to it.name }
-        return AdherenceCalculator.calculate(intakes, names)
+        val medications = database.medicationDao().getAll()
+        val names = medications.associate { it.id to it.name }
+        val asNeeded = medications.filter { it.asNeeded }.map { it.id }.toSet()
+        return AdherenceCalculator.calculate(intakes, names, asNeeded)
     }
 }

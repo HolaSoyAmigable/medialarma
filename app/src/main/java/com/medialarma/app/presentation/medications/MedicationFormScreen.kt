@@ -7,23 +7,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.medialarma.app.R
 import com.medialarma.app.presentation.common.EmptyState
+import com.medialarma.app.presentation.common.InstructionChips
 import com.medialarma.app.presentation.common.ItemSpacing
 import com.medialarma.app.presentation.common.LoadingState
 import com.medialarma.app.presentation.common.MaDateField
@@ -118,6 +122,51 @@ fun MedicationFormScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                // ---- Solo cuando lo necesito ----
+                SwitchRow(
+                    title = stringResource(R.string.medication_as_needed),
+                    subtitle = stringResource(R.string.medication_as_needed_hint),
+                    checked = state.asNeeded,
+                    onCheckedChange = viewModel::onAsNeededChange
+                )
+                if (state.asNeeded) {
+                    MaTextField(
+                        value = state.maxDailyDoses,
+                        onValueChange = viewModel::onMaxDailyChange,
+                        label = stringResource(R.string.field_max_daily),
+                        helper = stringResource(R.string.field_max_daily_helper),
+                        error = state.maxDailyError?.asString(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+
+                // ---- Instrucciones (opciones fijas) ----
+                Text(stringResource(R.string.medication_instructions_label), style = MaterialTheme.typography.labelMedium)
+                InstructionChips(selected = state.instructions, onToggle = viewModel::onInstructionToggle)
+
+                // ---- Inventario ----
+                Text(stringResource(R.string.medication_stock_title), style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                    MaTextField(
+                        value = state.stock,
+                        onValueChange = viewModel::onStockChange,
+                        label = stringResource(R.string.field_stock),
+                        helper = stringResource(R.string.field_stock_helper),
+                        error = state.stockError?.asString(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MaTextField(
+                        value = state.refillThreshold,
+                        onValueChange = viewModel::onRefillThresholdChange,
+                        label = stringResource(R.string.field_refill_threshold),
+                        error = state.refillThresholdError?.asString(),
+                        enabled = state.stock.isNotBlank(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
                 SwitchRow(
                     title = stringResource(R.string.medication_remind),
                     subtitle = null,

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medialarma.app.R
+import com.medialarma.app.domain.model.Instruction
 import com.medialarma.app.domain.model.Medication
 import com.medialarma.app.domain.repository.TimeProvider
 import com.medialarma.app.domain.usecase.GetMedicationUseCase
@@ -29,6 +30,17 @@ data class MedicationFormUiState(
     val startDate: String = "",
     val endDate: String = "",
     val active: Boolean = true,
+    /** "Solo cuando lo necesito": sin horarios ni alarmas. */
+    val asNeeded: Boolean = false,
+    /** Texto del campo; vacío = sin límite. */
+    val maxDailyDoses: String = "",
+    /** Inventario: vacío = no se lleva la cuenta. */
+    val stock: String = "",
+    val refillThreshold: String = Medication.DEFAULT_REFILL_THRESHOLD.toString(),
+    val instructions: Set<Instruction> = emptySet(),
+    val maxDailyError: UiText? = null,
+    val stockError: UiText? = null,
+    val refillThresholdError: UiText? = null,
     val nameError: UiText? = null,
     val dosageError: UiText? = null,
     val notesError: UiText? = null,
@@ -89,7 +101,12 @@ class MedicationFormViewModel @Inject constructor(
                         notes = m.notes.orEmpty(),
                         startDate = m.startDate,
                         endDate = m.endDate.orEmpty(),
-                        active = m.active
+                        active = m.active,
+                        asNeeded = m.asNeeded,
+                        maxDailyDoses = m.maxDailyDoses?.toString().orEmpty(),
+                        stock = m.stock?.toString().orEmpty(),
+                        refillThreshold = m.effectiveRefillThreshold.toString(),
+                        instructions = m.instructions
                     )
                 }
             }
@@ -102,6 +119,15 @@ class MedicationFormViewModel @Inject constructor(
     fun onStartDateChange(v: String) = _uiState.update { it.copy(startDate = v, startDateError = null) }
     fun onEndDateChange(v: String) = _uiState.update { it.copy(endDate = v, endDateError = null) }
     fun onActiveChange(v: Boolean) = _uiState.update { it.copy(active = v) }
+    fun onAsNeededChange(v: Boolean) = _uiState.update { it.copy(asNeeded = v, maxDailyError = null) }
+    fun onMaxDailyChange(v: String) = _uiState.update { it.copy(maxDailyDoses = v.filter(Char::isDigit).take(2), maxDailyError = null) }
+    fun onStockChange(v: String) = _uiState.update { it.copy(stock = v.filter(Char::isDigit).take(4), stockError = null) }
+    fun onRefillThresholdChange(v: String) =
+        _uiState.update { it.copy(refillThreshold = v.filter(Char::isDigit).take(3), refillThresholdError = null) }
+
+    fun onInstructionToggle(instruction: Instruction) = _uiState.update {
+        it.copy(instructions = if (instruction in it.instructions) it.instructions - instruction else it.instructions + instruction)
+    }
 
     /** [withPhoto] = true: "Guardar y tomar foto". */
     fun onSaveClick(withPhoto: Boolean = false) {
@@ -119,11 +145,25 @@ class MedicationFormViewModel @Inject constructor(
             startValid && s.endDate.trim() < s.startDate.trim() -> uiText(R.string.error_end_before_start)
             else -> null
         }
-        if (listOf(nameError, dosageError, notesError, startDateError, endDateError).any { it != null }) {
+        // Números opcionales (mismos límites que la API).
+        val maxDaily = s.maxDailyDoses.toIntOrNull()
+        val maxDailyError = if (s.asNeeded && s.maxDailyDoses.isNotBlank() && (maxDaily == null || maxDaily !in 1..Medication.MAX_DAILY_DOSES_MAX)) {
+            uiText(R.string.error_max_daily)
+        } else null
+        val stock = s.stock.toIntOrNull()
+        val stockError = if (s.stock.isNotBlank() && (stock == null || stock !in 0..Medication.STOCK_MAX)) uiText(R.string.error_stock) else null
+        val threshold = s.refillThreshold.toIntOrNull()
+        val thresholdError = if (s.refillThreshold.isNotBlank() && (threshold == null || threshold !in 0..Medication.REFILL_THRESHOLD_MAX)) {
+            uiText(R.string.error_refill_threshold)
+        } else null
+
+        val errors = listOf(nameError, dosageError, notesError, startDateError, endDateError, maxDailyError, stockError, thresholdError)
+        if (errors.any { it != null }) {
             _uiState.update {
                 it.copy(
                     nameError = nameError, dosageError = dosageError, notesError = notesError,
-                    startDateError = startDateError, endDateError = endDateError
+                    startDateError = startDateError, endDateError = endDateError,
+                    maxDailyError = maxDailyError, stockError = stockError, refillThresholdError = thresholdError
                 )
             }
             return
@@ -137,7 +177,13 @@ class MedicationFormViewModel @Inject constructor(
             notes = s.notes,
             startDate = s.startDate,
             endDate = s.endDate,
-            active = s.active
+            active = s.active,
+            stock = stock,
+            // El umbral solo importa si se lleva inventario; el valor por defecto no se guarda.
+            refillThreshold = threshold?.takeIf { stock != null && it != Medication.DEFAULT_REFILL_THRESHOLD },
+            asNeeded = s.asNeeded,
+            maxDailyDoses = if (s.asNeeded) maxDaily else null,
+            instructions = s.instructions
         )
         viewModelScope.launch {
             saveMedication(medication)

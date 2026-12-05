@@ -34,7 +34,8 @@ class MediAlarmaMessagingService : FirebaseMessagingService() {
             title = title,
             body = body,
             patientId = data[CaregiverAlertNotifier.EXTRA_PATIENT_ID],
-            intakeId = data[CaregiverAlertNotifier.EXTRA_INTAKE_ID]
+            intakeId = data[CaregiverAlertNotifier.EXTRA_INTAKE_ID],
+            patientPhone = data[CaregiverAlertNotifier.EXTRA_PATIENT_PHONE]
         )
     }
 }

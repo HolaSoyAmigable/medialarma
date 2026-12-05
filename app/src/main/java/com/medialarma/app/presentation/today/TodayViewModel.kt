@@ -3,12 +3,15 @@ package com.medialarma.app.presentation.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medialarma.app.domain.model.IntakeStatus
+import com.medialarma.app.domain.model.AsNeededItem
 import com.medialarma.app.domain.model.TodayItem
 import com.medialarma.app.domain.usecase.FindDoseToConfirmUseCase
 import com.medialarma.app.domain.usecase.IsShakeAvailableUseCase
 import com.medialarma.app.domain.usecase.ObserveShakesUseCase
 import com.medialarma.app.domain.usecase.ObserveTodayUseCase
+import com.medialarma.app.domain.usecase.RecordAsNeededDoseUseCase
 import com.medialarma.app.domain.usecase.RecordDoseUseCase
+import com.medialarma.app.domain.usecase.UndoAsNeededDoseUseCase
 import com.medialarma.app.domain.usecase.UndoDoseUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +35,9 @@ data class TodayUiState(
     /** El teléfono tiene acelerómetro. */
     val shakeAvailable: Boolean = false,
     /** Toma que se marcaría como tomada al agitar el teléfono ahora. */
-    val doseToConfirm: TodayItem? = null
+    val doseToConfirm: TodayItem? = null,
+    /** Medicamentos "solo cuando lo necesito" de hoy. */
+    val asNeeded: List<AsNeededItem> = emptyList()
 )
 
 /** Toma que se registró al agitar el teléfono (para mostrarlo con opción de deshacer). */
@@ -45,7 +50,9 @@ class TodayViewModel @Inject constructor(
     private val undoDose: UndoDoseUseCase,
     private val findDoseToConfirm: FindDoseToConfirmUseCase,
     private val observeShakes: ObserveShakesUseCase,
-    isShakeAvailable: IsShakeAvailableUseCase
+    isShakeAvailable: IsShakeAvailableUseCase,
+    private val recordAsNeeded: RecordAsNeededDoseUseCase,
+    private val undoAsNeeded: UndoAsNeededDoseUseCase
 ) : ViewModel() {
 
     private val shakeAvailable = isShakeAvailable()
@@ -60,7 +67,8 @@ class TodayViewModel @Inject constructor(
                 items = plan.items,
                 isLoading = false,
                 shakeAvailable = shakeAvailable,
-                doseToConfirm = if (shakeAvailable) findDoseToConfirm(plan.items) else null
+                doseToConfirm = if (shakeAvailable) findDoseToConfirm(plan.items) else null,
+                asNeeded = plan.asNeeded
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState(shakeAvailable = shakeAvailable))
@@ -79,6 +87,15 @@ class TodayViewModel @Inject constructor(
 
     fun onUndo(item: TodayItem) {
         viewModelScope.launch { undoDose(item) }
+    }
+
+    /** "Tomé una ahora" (no hace nada si ya llegó al máximo del día; la tarjeta lo explica). */
+    fun onTookAsNeeded(item: AsNeededItem) {
+        viewModelScope.launch { recordAsNeeded(item) }
+    }
+
+    fun onUndoAsNeeded(item: AsNeededItem) {
+        viewModelScope.launch { undoAsNeeded(item) }
     }
 
     /**

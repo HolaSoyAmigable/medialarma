@@ -1,5 +1,15 @@
 package com.medialarma.app.presentation.caregiver
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.ui.platform.LocalContext
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -56,6 +66,7 @@ fun PatientDetailScreen(
     viewModel: PatientDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LifecycleResumeEffect(Unit) {
         viewModel.load()
@@ -97,6 +108,18 @@ fun PatientDetailScreen(
                             ),
                             text = stringResource(R.string.patient_alert_hint),
                             kind = BannerKind.Error
+                        )
+                    }
+                }
+                // Llamar al paciente (abre el marcador; el número sale de su perfil).
+                state.patientPhone?.let { phone ->
+                    item {
+                        MaButton(
+                            text = stringResource(R.string.action_call_named, state.patientName ?: phone),
+                            onClick = { context.dial(phone) },
+                            style = if (todayAlert != null) MaButtonStyle.Primary else MaButtonStyle.Tonal,
+                            icon = Icons.Filled.Call,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -161,5 +184,16 @@ private fun IntakeRow(intake: PatientIntake) {
                 IntakeStatus.MISSED -> StatusChip(stringResource(R.string.status_missed), Icons.Filled.Warning, status.missed)
             }
         }
+    }
+}
+
+/** Abre el marcador con el número escrito (no llama solo y no necesita permiso de llamadas). */
+private fun Context.dial(phone: String) {
+    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}"))
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        // Tableta sin teléfono: no hay marcador.
+        Toast.makeText(this, phone, Toast.LENGTH_LONG).show()
     }
 }

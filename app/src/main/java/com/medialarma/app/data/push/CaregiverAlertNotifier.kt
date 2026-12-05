@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -34,7 +35,7 @@ class CaregiverAlertNotifier(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission") // se comprueba abajo
-    fun show(title: String, body: String, patientId: String?, intakeId: String?) {
+    fun show(title: String, body: String, patientId: String?, intakeId: String?, patientPhone: String? = null) {
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
@@ -49,7 +50,7 @@ class CaregiverAlertNotifier(private val context: Context) {
         val pending = PendingIntent.getActivity(
             context, notificationId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.ma_primary)) // verde azulado de Figma
             .setContentTitle(title)
@@ -59,8 +60,16 @@ class CaregiverAlertNotifier(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .build()
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        // "Llamar" abre el marcador con el número del paciente (no llama solo ni necesita permisos).
+        patientPhone?.takeIf { it.isNotBlank() }?.let { phone ->
+            val dial = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val call = PendingIntent.getActivity(
+                context, notificationId + 1, dial, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(0, context.getString(R.string.action_call), call)
+        }
+        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
     }
 
     companion object {
@@ -71,6 +80,8 @@ class CaregiverAlertNotifier(private val context: Context) {
         const val EXTRA_TYPE = "type"
         const val EXTRA_PATIENT_ID = "patientId"
         const val EXTRA_INTAKE_ID = "intakeId"
+        /** Teléfono del paciente que manda la API (solo si lo capturó en su perfil). */
+        const val EXTRA_PATIENT_PHONE = "patientPhone"
         const val TYPE_DOSE_NOT_TAKEN = "dose_not_taken"
     }
 }

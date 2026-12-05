@@ -3,6 +3,8 @@ package com.medialarma.app.di
 import android.content.Context
 import com.medialarma.app.data.alarm.AlarmScheduler
 import com.medialarma.app.data.alarm.DoseNotifier
+import com.medialarma.app.data.report.PdfReportExporter
+import com.medialarma.app.domain.model.ReportExporter
 import com.medialarma.app.data.local.DataStoreTokenStore
 import com.medialarma.app.data.local.SettingsStore
 import com.medialarma.app.data.local.TokenStore
@@ -60,6 +62,10 @@ object DataModule {
 
     @Provides @Singleton
     fun provideDoseNotifier(@ApplicationContext context: Context): DoseNotifier = DoseNotifier(context)
+
+    /** Reporte para el médico en PDF (se arma con los datos del teléfono y se comparte con FileProvider). */
+    @Provides @Singleton
+    fun provideReportExporter(@ApplicationContext context: Context): ReportExporter = PdfReportExporter(context)
 
     @Provides @Singleton
     fun provideCaregiverNotifier(@ApplicationContext context: Context): CaregiverAlertNotifier = CaregiverAlertNotifier(context)

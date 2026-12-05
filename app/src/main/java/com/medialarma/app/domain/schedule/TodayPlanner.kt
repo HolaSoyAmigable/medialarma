@@ -1,6 +1,8 @@
 package com.medialarma.app.domain.schedule
 
+import com.medialarma.app.domain.model.AsNeededItem
 import com.medialarma.app.domain.model.Intake
+import com.medialarma.app.domain.model.IntakeStatus
 import com.medialarma.app.domain.model.Medication
 import com.medialarma.app.domain.model.Schedule
 import com.medialarma.app.domain.model.TodayItem
@@ -27,6 +29,20 @@ object TodayPlanner {
             val intake = bySlot[dose.medication.id to dose.scheduledAt]
             TodayItem(dose, intake, isOverdue = intake == null && dose.scheduledAt.isBefore(now))
         }
+    }
+
+    /**
+     * Medicamentos "solo cuando lo necesito" vigentes en [date], ordenados por nombre, con sus tomas TOMADAS del
+     * día (de la más reciente a la más antigua). [intakes] son las tomas del día.
+     */
+    fun buildAsNeeded(date: LocalDate, medications: List<Medication>, intakes: List<Intake>): List<AsNeededItem> {
+        val takenByMedication = intakes
+            .filter { it.status == IntakeStatus.TAKEN }
+            .groupBy { it.medicationId }
+        return medications
+            .filter { it.asNeeded && DoseCalculator.isWithinDates(it, date) }
+            .sortedBy { it.name.lowercase() }
+            .map { med -> AsNeededItem(med, takenByMedication[med.id].orEmpty().sortedByDescending { it.scheduledAt }) }
     }
 
     /**

@@ -8,6 +8,7 @@ import com.medialarma.app.domain.model.Schedule
 import com.medialarma.app.domain.usecase.DeleteMedicationUseCase
 import com.medialarma.app.domain.usecase.DeleteScheduleUseCase
 import com.medialarma.app.domain.usecase.LoadMedicationPhotoUseCase
+import com.medialarma.app.domain.usecase.RestockMedicationUseCase
 import com.medialarma.app.domain.usecase.ObserveMedicationUseCase
 import com.medialarma.app.domain.usecase.ObserveSchedulesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,7 +31,10 @@ data class MedicationDetailUiState(
     val scheduleToDelete: Schedule? = null,
     val deleted: Boolean = false,
     /** Foto del medicamento (JPEG); null si no tiene o aún no se descarga. */
-    val photo: ByteArray? = null
+    val photo: ByteArray? = null,
+    /** Diálogo "Compré más" abierto y lo que lleva escrito. */
+    val showRestock: Boolean = false,
+    val restockUnits: String = ""
 )
 
 @HiltViewModel
@@ -40,7 +44,8 @@ class MedicationDetailViewModel @Inject constructor(
     observeSchedules: ObserveSchedulesUseCase,
     private val deleteMedication: DeleteMedicationUseCase,
     private val deleteSchedule: DeleteScheduleUseCase,
-    private val loadMedicationPhoto: LoadMedicationPhotoUseCase
+    private val loadMedicationPhoto: LoadMedicationPhotoUseCase,
+    private val restockMedication: RestockMedicationUseCase
 ) : ViewModel() {
 
     val medicationId: String = checkNotNull(savedStateHandle.get<String>("id"))
@@ -72,6 +77,20 @@ class MedicationDetailViewModel @Inject constructor(
             deleteMedication(medicationId)
             _uiState.update { it.copy(deleted = true) }
         }
+    }
+
+    fun onRestockClick() = _uiState.update { it.copy(showRestock = true, restockUnits = "") }
+
+    fun onRestockDismiss() = _uiState.update { it.copy(showRestock = false) }
+
+    fun onRestockUnitsChange(v: String) = _uiState.update { it.copy(restockUnits = v.filter(Char::isDigit).take(4)) }
+
+    /** Suma lo comprado al inventario; el medicamento se actualiza solo (se observa de la base local). */
+    fun onRestockConfirm() {
+        val units = _uiState.value.restockUnits.toIntOrNull() ?: 0
+        _uiState.update { it.copy(showRestock = false) }
+        if (units <= 0) return
+        viewModelScope.launch { restockMedication(medicationId, units) }
     }
 
     fun onDeleteScheduleClick(schedule: Schedule) = _uiState.update { it.copy(scheduleToDelete = schedule) }

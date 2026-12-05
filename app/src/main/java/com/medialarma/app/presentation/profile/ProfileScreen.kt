@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -119,6 +121,17 @@ fun ProfileScreen(
                     helper = stringResource(R.string.field_timezone_hint),
                     error = state.timezoneError?.asString()
                 )
+                // Solo el paciente lo necesita: sus cuidadores lo usan para llamarle desde la app.
+                if (state.role == Role.PATIENT) {
+                    MaTextField(
+                        value = state.phone,
+                        onValueChange = viewModel::onPhoneChange,
+                        label = stringResource(R.string.field_phone),
+                        helper = stringResource(R.string.field_phone_helper),
+                        error = state.phoneError?.asString(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                    )
+                }
                 MaButton(
                     text = stringResource(R.string.action_use_device_timezone),
                     onClick = viewModel::onUseDeviceTimezone,

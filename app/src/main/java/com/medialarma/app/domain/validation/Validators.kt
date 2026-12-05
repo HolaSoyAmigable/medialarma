@@ -34,6 +34,19 @@ object Validators {
 
     fun isValidName(value: String): Boolean = value.trim().length in 1..60
 
+    /**
+     * Teléfono opcional (mismas reglas que la API): vacío es válido; si no, dígitos, espacios, paréntesis,
+     * guiones y un + inicial, con 7 a 15 dígitos y máximo 20 caracteres.
+     */
+    fun isValidPhone(value: String): Boolean {
+        val phone = value.trim()
+        if (phone.isEmpty()) return true
+        val digits = phone.count { it.isDigit() }
+        return phone.length <= 20 && PHONE_CHARS.matches(phone) && digits in 7..15
+    }
+
+    private val PHONE_CHARS = Regex("^\\+?[0-9 ()-]+$")
+
     /** Fecha yyyy-MM-dd real (rechaza 2026-02-30). */
     fun isValidDate(value: String): Boolean {
         val v = value.trim()

@@ -16,8 +16,11 @@ class ProfileRepositoryImpl(
 
     override suspend fun getProfile(): Result<User> = errors.call { api.getProfile().toDomain() }
 
-    override suspend fun updateProfile(displayName: String, timezone: String): Result<User> =
-        errors.call { api.updateProfile(UpdateProfileRequestDto(displayName.trim(), timezone.trim())).toDomain() }
+    override suspend fun updateProfile(displayName: String, timezone: String, phone: String?): Result<User> =
+        errors.call {
+            val cleanPhone = phone?.trim()?.takeIf { it.isNotEmpty() }
+            api.updateProfile(UpdateProfileRequestDto(displayName.trim(), timezone.trim(), cleanPhone)).toDomain()
+        }
 
     override suspend fun deleteAccount(): Result<Unit> {
         val result = errors.call { api.deleteAccount() }

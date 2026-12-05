@@ -13,7 +13,16 @@ import java.math.RoundingMode
  */
 object AdherenceCalculator {
 
-    fun calculate(intakes: List<Intake>, medicationNames: Map<String, String>): Adherence {
+    /**
+     * [asNeededIds]: medicamentos "solo cuando lo necesito"; sus tomas no se cuentan (no tienen horario que
+     * cumplir), igual que en la API.
+     */
+    fun calculate(
+        allIntakes: List<Intake>,
+        medicationNames: Map<String, String>,
+        asNeededIds: Set<String> = emptySet()
+    ): Adherence {
+        val intakes = allIntakes.filter { it.medicationId !in asNeededIds }
         val byMedication = intakes.groupBy { it.medicationId }.map { (medicationId, list) ->
             val taken = list.count { it.status == IntakeStatus.TAKEN }.toLong()
             val total = list.size.toLong()

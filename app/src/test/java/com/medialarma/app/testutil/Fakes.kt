@@ -19,6 +19,7 @@ import com.medialarma.app.domain.repository.CareRepository
 import com.medialarma.app.domain.repository.ContactRepository
 import com.medialarma.app.domain.repository.IntakeRepository
 import com.medialarma.app.domain.repository.MedicationRepository
+import com.medialarma.app.domain.repository.ProfileRepository
 import com.medialarma.app.domain.repository.ReminderRepository
 import com.medialarma.app.domain.repository.ScheduleRepository
 import com.medialarma.app.domain.repository.TimeProvider
@@ -179,4 +180,16 @@ class FakeContactRepository(var result: Result<Unit> = Result.success(Unit)) : C
         sent += Triple(name, email, message)
         return result
     }
+}
+
+class FakeProfileRepository(var user: User? = null) : ProfileRepository {
+    override suspend fun getProfile(): Result<User> =
+        user?.let { Result.success(it) } ?: Result.failure(AppException(AppException.NETWORK, "Sin conexión"))
+    override suspend fun updateProfile(displayName: String, timezone: String, phone: String?): Result<User> {
+        val updated = (user ?: return Result.failure(AppException(AppException.NETWORK, "Sin conexión")))
+            .copy(displayName = displayName, timezone = timezone, phone = phone?.takeIf { it.isNotBlank() })
+        user = updated
+        return Result.success(updated)
+    }
+    override suspend fun deleteAccount(): Result<Unit> = Result.success(Unit)
 }

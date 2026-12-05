@@ -99,8 +99,8 @@ Diferencias con Figma que se dejaron a propósito:
 
 | Rol | Pestañas | Qué puede hacer |
 |---|---|---|
-| Paciente | Hoy · Medicinas · Historial · Perfil | Medicamentos con foto, horarios, alarmas, registrar tomas (botones, notificación o agitando), historial y cumplimiento; generar código para su cuidador |
-| Cuidador | Pacientes · Perfil | Vincular pacientes con su código de 6 caracteres; ver su cumplimiento y sus tomas de 7 días; recibir push cuando omiten u olvidan una toma |
+| Paciente | Hoy · Medicinas · Historial · Perfil | Medicamentos con foto, horarios, instrucciones e inventario; medicamentos "solo cuando lo necesito"; alarmas con re-aviso; registrar tomas (botones, notificación o agitando); historial, cumplimiento y reporte PDF para el médico; teléfono en el perfil; generar código para su cuidador |
+| Cuidador | Pacientes · Perfil | Vincular pacientes con su código de 6 caracteres; ver su cumplimiento y sus tomas de 7 días; recibir push cuando omiten u olvidan una toma; llamar al paciente (desde la lista, el detalle o el propio push) |
 
 La navegación se elige según el rol guardado en la sesión. Cada rol tiene su propio `NavHost`: al iniciar o
 cerrar sesión (o si la API responde 401 y no se puede renovar el token) la pila anterior desaparece, así que
@@ -110,6 +110,29 @@ alarmas y la sincronización programada, y se da de baja el dispositivo para pus
 **Contáctame** está en el login y en Perfil: envía el formulario a la API (`POST /contact`) y además abre
 correo (`mailto:`), marcador (`tel:`) o WhatsApp (`wa.me`) con Intents implícitos. Cambia los datos de
 contacto en `res/values/strings.xml` (`contact_email`, `contact_phone`, `contact_whatsapp`).
+
+## Funciones de seguimiento
+
+- **Re-aviso.** Si una toma no se confirma, la alarma vuelve a sonar a los **15 y 30 minutos** ("Recordatorio: …").
+  A los **45 minutos** se registra como olvidada (`MISSED`); al sincronizar, la API avisa a los cuidadores. Si la
+  toma se registra antes, los re-avisos se cancelan solos. Lógica en `domain/schedule/ReminderPlanner.kt`; el
+  `AlarmScheduler` programa siempre lo más próximo entre el siguiente re-aviso y la siguiente toma.
+- **Inventario.** Opcional por medicamento: pastillas que quedan y umbral de aviso (5 por defecto). Cada toma
+  marcada como tomada descuenta una (deshacer la devuelve) y, al llegar al umbral, sale una notificación en el canal
+  "Inventario". En el detalle, **Compré más** suma unidades. Las tarjetas muestran "Quedan N" cuando hay pocas.
+- **Solo cuando lo necesito.** Medicamentos sin horario ni alarmas (por ejemplo, para el dolor), con máximo diario
+  opcional. Aparecen en **Hoy** con "Tomé una ahora", la última hora y aviso al llegar al máximo. No cuentan para
+  el cumplimiento (ni en el teléfono ni en la API).
+- **Instrucciones.** Chips fijos: con alimentos, en ayunas, antes de dormir, con agua, sin lácteos. Se muestran en
+  la tarjeta de Hoy, en el detalle y en la notificación de la alarma.
+- **Reporte para el médico.** En **Historial**, "Reporte para el médico (PDF)" genera en el teléfono (sin
+  internet) un PDF del rango elegido: cumplimiento, medicamentos con horarios e instrucciones, y tomas no
+  realizadas. Se comparte con el menú del sistema (WhatsApp, correo, Drive) mediante un `FileProvider`.
+- **Llamar al paciente.** El paciente puede guardar su teléfono en Perfil (opcional, 7 a 15 dígitos). El cuidador
+  ve un botón para llamar en la lista de pacientes y en el detalle, y el push de toma no realizada trae la acción
+  **Llamar**. Se abre el marcador (`ACTION_DIAL`), así que no hace falta el permiso `CALL_PHONE`.
+
+La base de datos Room está en la versión 3 (`MIGRATION_2_3` agrega las columnas nuevas sin borrar datos).
 
 ## Hardware
 
@@ -184,6 +207,9 @@ paciente. En release esos valores están vacíos y el botón no aparece.
 
 - `domain/usecase/UseCasesTest`: tomas del día, registrar/omitir, ventana de agitar, máximo de horarios,
   tester, rol en el registro, normalización del código, contacto.
-- `domain/schedule/*`: cálculo de tomas, cumplimiento, días de la semana, plan de hoy.
+- `domain/schedule/*`: cálculo de tomas, cumplimiento, días de la semana, plan de hoy, re-aviso
+  (`ReminderPlannerTest`) e inventario, "según necesidad" e instrucciones (`AsNeededAndStockTest`).
+- `domain/usecase/NewFeaturesUseCasesTest`: "Tomé una ahora" y su máximo, deshacer, "Compré más", armado del
+  reporte PDF y validación del teléfono.
 - `presentation/*`: Login, formulario de medicamento (incluye "Guardar y tomar foto"), horario, Hoy (agitar),
   pacientes, contacto y sesión (bloqueo biométrico).

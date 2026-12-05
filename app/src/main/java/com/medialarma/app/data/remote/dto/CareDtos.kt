@@ -13,7 +13,8 @@ data class LinkedUserDto(
     val id: String,
     val displayName: String,
     val email: String,
-    val linkedAt: String
+    val linkedAt: String,
+    val phone: String? = null
 )
 
 @Serializable

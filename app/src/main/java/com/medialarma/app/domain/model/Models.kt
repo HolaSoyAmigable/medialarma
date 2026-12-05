@@ -15,7 +15,9 @@ data class User(
     val email: String,
     val displayName: String,
     val timezone: String = "",
-    val role: Role = Role.PATIENT
+    val role: Role = Role.PATIENT,
+    /** Teléfono opcional; solo lo ven sus cuentas vinculadas. */
+    val phone: String? = null
 )
 
 /** Error de la API o de red, ya con mensaje listo para mostrar al usuario. */

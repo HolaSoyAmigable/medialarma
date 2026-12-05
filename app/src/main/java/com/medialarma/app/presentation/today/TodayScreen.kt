@@ -54,8 +54,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.medialarma.app.R
 import com.medialarma.app.domain.model.IntakeStatus
+import com.medialarma.app.domain.model.AsNeededItem
 import com.medialarma.app.domain.model.TodayItem
+import com.medialarma.app.presentation.common.BannerKind
 import com.medialarma.app.presentation.common.EmptyState
+import com.medialarma.app.presentation.common.InstructionsLine
+import com.medialarma.app.presentation.common.SectionTitle
+import com.medialarma.app.presentation.common.StockChip
 import com.medialarma.app.presentation.common.ItemSpacing
 import com.medialarma.app.presentation.common.LoadingState
 import com.medialarma.app.presentation.common.MaBanner
@@ -174,7 +179,7 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
                 }
             }
 
-            if (state.items.isEmpty()) {
+            if (state.items.isEmpty() && state.asNeeded.isEmpty()) {
                 item { EmptyState(stringResource(R.string.today_empty), icon = Icons.Filled.Medication) }
             } else {
                 items(state.items, key = { "${it.dose.medication.id}|${it.dose.scheduledAt}" }) { item ->
@@ -183,6 +188,18 @@ fun TodayScreen(viewModel: TodayViewModel = hiltViewModel()) {
                         onTaken = { viewModel.onTaken(item) },
                         onSkipped = { viewModel.onSkipped(item) },
                         onUndo = { viewModel.onUndo(item) }
+                    )
+                }
+            }
+
+            // ---- Medicamentos "solo cuando lo necesito" ----
+            if (state.asNeeded.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.today_as_needed_title), Modifier.padding(top = 8.dp)) }
+                items(state.asNeeded, key = { "asNeeded|${it.medication.id}" }) { item ->
+                    AsNeededCard(
+                        item = item,
+                        onTake = { viewModel.onTookAsNeeded(item) },
+                        onUndo = { viewModel.onUndoAsNeeded(item) }
                     )
                 }
             }
@@ -214,6 +231,8 @@ private fun DoseCard(item: TodayItem, onTaken: () -> Unit, onSkipped: () -> Unit
                 )
             }
         }
+        InstructionsLine(item.dose.medication.instructions)
+        StockChip(item.dose.medication, onlyWhenLow = true)
 
         if (intake == null) {
             if (late) {
@@ -266,3 +285,60 @@ private fun DoseCard(item: TodayItem, onTaken: () -> Unit, onSkipped: () -> Unit
 private fun exactAlarmsGranted(context: Context): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
         context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+/**
+ * Medicamento "solo cuando lo necesito": cuántas tomas lleva hoy, "Tomé una ahora" y "Deshacer". Al llegar
+ * al máximo del día el botón se desactiva y se explica por qué.
+ */
+@Composable
+private fun AsNeededCard(item: AsNeededItem, onTake: () -> Unit, onUndo: () -> Unit) {
+    val medication = item.medication
+    val status = MediAlarmaTheme.status
+    MaCard(
+        border = if (item.limitReached) BorderStroke(2.dp, status.late.content)
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column {
+            Text(medication.name, style = MaterialTheme.typography.titleLarge)
+            Text(
+                medication.dosage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        InstructionsLine(medication.instructions)
+        val max = medication.maxDailyDoses
+        StatusChip(
+            text = if (max != null) stringResource(R.string.today_as_needed_count_max, item.count, max)
+            else stringResource(R.string.today_as_needed_count, item.count),
+            icon = Icons.Filled.Check,
+            colors = if (item.count > 0) status.taken else status.neutral
+        )
+        item.takenToday.firstOrNull()?.let { last ->
+            Text(
+                stringResource(R.string.today_as_needed_last, (last.takenAt ?: last.scheduledAt).formatHm()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        StockChip(medication, onlyWhenLow = true)
+        if (item.limitReached) {
+            MaBanner(text = stringResource(R.string.today_as_needed_limit), kind = BannerKind.Warning)
+        }
+        MaButton(
+            text = stringResource(R.string.action_took_one),
+            onClick = onTake,
+            enabled = !item.limitReached,
+            icon = Icons.Filled.Check,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (item.count > 0) {
+            MaButton(
+                text = stringResource(R.string.action_undo),
+                onClick = onUndo,
+                style = MaButtonStyle.Text,
+                icon = Icons.AutoMirrored.Filled.Undo
+            )
+        }
+    }
+}

@@ -10,7 +10,9 @@ data class LinkedUser(
     val id: String,
     val displayName: String,
     val email: String,
-    val linkedAt: Instant
+    val linkedAt: Instant,
+    /** Teléfono que compartió en su perfil (botón "Llamar"); null si no tiene. */
+    val phone: String? = null
 )
 
 /** Toma de un paciente vista por su cuidador. */

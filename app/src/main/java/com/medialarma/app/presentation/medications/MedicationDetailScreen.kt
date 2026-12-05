@@ -1,6 +1,15 @@
 package com.medialarma.app.presentation.medications
 
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.AddShoppingCart
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.window.Dialog
+import com.medialarma.app.presentation.common.InstructionsLine
+import com.medialarma.app.presentation.common.MaTextField
+import com.medialarma.app.presentation.common.StockChip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -102,6 +111,7 @@ fun MedicationDetailScreen(
                 onAddSchedule = { onAddSchedule(medication.id) },
                 onEditSchedule = { onEditSchedule(medication.id, it.id) },
                 onDeleteSchedule = viewModel::onDeleteScheduleClick,
+                onRestock = viewModel::onRestockClick,
                 modifier = Modifier.padding(padding)
             )
         }
@@ -116,6 +126,15 @@ fun MedicationDetailScreen(
             icon = Icons.Filled.Delete,
             onConfirm = viewModel::onDeleteConfirm,
             onDismiss = viewModel::onDeleteDismiss
+        )
+    }
+
+    if (state.showRestock) {
+        RestockDialog(
+            units = state.restockUnits,
+            onUnitsChange = viewModel::onRestockUnitsChange,
+            onConfirm = viewModel::onRestockConfirm,
+            onDismiss = viewModel::onRestockDismiss
         )
     }
 
@@ -143,6 +162,7 @@ private fun DetailContent(
     onAddSchedule: () -> Unit,
     onEditSchedule: (Schedule) -> Unit,
     onDeleteSchedule: (Schedule) -> Unit,
+    onRestock: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -163,9 +183,73 @@ private fun DetailContent(
                 stringResource(R.string.field_status),
                 stringResource(if (medication.active) R.string.medication_active else R.string.medication_inactive)
             )
+            InstructionsLine(medication.instructions)
         }
 
-        // ---- Horarios ----
+        // ---- Inventario ----
+        MaCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.field_stock_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                StockChip(medication)
+            }
+            if (medication.stock == null) {
+                Text(
+                    stringResource(R.string.field_stock_helper),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            MaButton(
+                text = stringResource(R.string.action_restock),
+                onClick = onRestock,
+                style = MaButtonStyle.Tonal,
+                icon = Icons.Filled.AddShoppingCart,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        // ---- Horarios (un medicamento "según necesidad" no tiene) ----
+        if (medication.asNeeded) {
+            MaCard(containerColor = MaterialTheme.colorScheme.primaryContainer, border = null) {
+                Text(stringResource(R.string.medication_as_needed), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.medication_as_needed_detail) +
+                        (medication.maxDailyDoses?.let { " " + stringResource(R.string.report_as_needed_max, it).trim() } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        } else SchedulesSection(medication, schedules, onAddSchedule, onEditSchedule, onDeleteSchedule)
+
+        MaButton(
+            text = stringResource(R.string.action_edit_medication),
+            onClick = onEdit,
+            style = MaButtonStyle.Secondary,
+            icon = Icons.Filled.Edit,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        MaButton(
+            text = stringResource(R.string.action_delete_medication),
+            onClick = onDelete,
+            style = MaButtonStyle.DangerOutline,
+            icon = Icons.Filled.Delete,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun SchedulesSection(
+    medication: Medication,
+    schedules: List<Schedule>,
+    onAddSchedule: () -> Unit,
+    onEditSchedule: (Schedule) -> Unit,
+    onDeleteSchedule: (Schedule) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
         SectionTitle(stringResource(R.string.schedules_title)) {
             if (schedules.size < ScheduleRepository.MAX_PER_MEDICATION) {
                 MaButton(
@@ -190,21 +274,37 @@ private fun DetailContent(
                 ScheduleRow(schedule, onEdit = { onEditSchedule(schedule) }, onDelete = { onDeleteSchedule(schedule) })
             }
         }
+    }
+}
 
-        MaButton(
-            text = stringResource(R.string.action_edit_medication),
-            onClick = onEdit,
-            style = MaButtonStyle.Secondary,
-            icon = Icons.Filled.Edit,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-        )
-        MaButton(
-            text = stringResource(R.string.action_delete_medication),
-            onClick = onDelete,
-            style = MaButtonStyle.DangerOutline,
-            icon = Icons.Filled.Delete,
-            modifier = Modifier.fillMaxWidth()
-        )
+/** "Compré más": cuántas pastillas se suman al inventario. */
+@Composable
+private fun RestockDialog(units: String, onUnitsChange: (String) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.restock_title), style = MaterialTheme.typography.titleLarge)
+                MaTextField(
+                    value = units,
+                    onValueChange = onUnitsChange,
+                    label = stringResource(R.string.restock_field),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+                MaButton(
+                    text = stringResource(R.string.action_add_to_stock),
+                    onClick = onConfirm,
+                    enabled = (units.toIntOrNull() ?: 0) > 0,
+                    icon = Icons.Filled.Check,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                MaButton(
+                    text = stringResource(R.string.action_cancel),
+                    onClick = onDismiss,
+                    style = MaButtonStyle.Secondary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     }
 }
 

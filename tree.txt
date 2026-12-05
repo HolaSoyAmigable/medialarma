@@ -17,6 +17,8 @@ medialarma/
 │   │   │   │   └── com/
 │   │   │   │       └── medialarma/
 │   │   │   │           └── app/
+│   │   │   │               ├── common/
+│   │   │   │               │   └── InstructionText.kt
 │   │   │   │               ├── data/
 │   │   │   │               │   ├── alarm/
 │   │   │   │               │   │   ├── AlarmScheduler.kt
@@ -60,6 +62,8 @@ medialarma/
 │   │   │   │               │   │   ├── AuthInterceptor.kt
 │   │   │   │               │   │   ├── MediAlarmaApi.kt
 │   │   │   │               │   │   └── TokenAuthenticator.kt
+│   │   │   │               │   ├── report/
+│   │   │   │               │   │   └── PdfReportExporter.kt
 │   │   │   │               │   ├── repository/
 │   │   │   │               │   │   ├── AuthRepositoryImpl.kt
 │   │   │   │               │   │   ├── CareRepositoryImpl.kt
@@ -94,6 +98,7 @@ medialarma/
 │   │   │   │               │   │   ├── Intake.kt
 │   │   │   │               │   │   ├── Medication.kt
 │   │   │   │               │   │   ├── Models.kt
+│   │   │   │               │   │   ├── Report.kt
 │   │   │   │               │   │   ├── Schedule.kt
 │   │   │   │               │   │   ├── TesterAccount.kt
 │   │   │   │               │   │   └── Today.kt
@@ -113,6 +118,7 @@ medialarma/
 │   │   │   │               │   │   ├── AdherenceCalculator.kt
 │   │   │   │               │   │   ├── DaysOfWeekCodec.kt
 │   │   │   │               │   │   ├── DoseCalculator.kt
+│   │   │   │               │   │   ├── ReminderPlanner.kt
 │   │   │   │               │   │   └── TodayPlanner.kt
 │   │   │   │               │   ├── usecase/
 │   │   │   │               │   │   ├── AuthUseCases.kt
@@ -122,6 +128,7 @@ medialarma/
 │   │   │   │               │   │   ├── HistoryUseCases.kt
 │   │   │   │               │   │   ├── MedicationUseCases.kt
 │   │   │   │               │   │   ├── ProfileUseCases.kt
+│   │   │   │               │   │   ├── ReportUseCases.kt
 │   │   │   │               │   │   ├── ScheduleUseCases.kt
 │   │   │   │               │   │   └── TodayUseCases.kt
 │   │   │   │               │   └── validation/
@@ -145,6 +152,7 @@ medialarma/
 │   │   │   │               │   │   ├── DateField.kt
 │   │   │   │               │   │   ├── DesignSystem.kt
 │   │   │   │               │   │   ├── Formatters.kt
+│   │   │   │               │   │   ├── MedicationExtrasViews.kt
 │   │   │   │               │   │   ├── Permissions.kt
 │   │   │   │               │   │   └── UiText.kt
 │   │   │   │               │   ├── contact/
@@ -215,7 +223,8 @@ medialarma/
 │   │   │   │   │   └── themes.xml
 │   │   │   │   └── xml/
 │   │   │   │       ├── backup_rules.xml
-│   │   │   │       └── data_extraction_rules.xml
+│   │   │   │       ├── data_extraction_rules.xml
+│   │   │   │       └── file_paths.xml
 │   │   │   └── AndroidManifest.xml
 │   │   └── test/
 │   │       └── java/
@@ -225,10 +234,13 @@ medialarma/
 │   │                       ├── domain/
 │   │                       │   ├── schedule/
 │   │                       │   │   ├── AdherenceCalculatorTest.kt
+│   │                       │   │   ├── AsNeededAndStockTest.kt
 │   │                       │   │   ├── DaysOfWeekCodecTest.kt
 │   │                       │   │   ├── DoseCalculatorTest.kt
+│   │                       │   │   ├── ReminderPlannerTest.kt
 │   │                       │   │   └── TodayPlannerTest.kt
 │   │                       │   ├── usecase/
+│   │                       │   │   ├── NewFeaturesUseCasesTest.kt
 │   │                       │   │   └── UseCasesTest.kt
 │   │                       │   └── validation/
 │   │                       │       └── ValidatorsTest.kt

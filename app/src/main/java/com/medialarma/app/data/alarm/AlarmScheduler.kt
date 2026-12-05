@@ -8,7 +8,10 @@ import android.net.Uri
 import android.os.Build
 import com.medialarma.app.data.local.db.AppDatabase
 import com.medialarma.app.data.mapper.toDomain
+import com.medialarma.app.data.local.db.SyncState
 import com.medialarma.app.domain.schedule.DoseCalculator
+import com.medialarma.app.domain.schedule.ReminderPlanner
+import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -17,8 +20,13 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Programa una alarma por horario: la de su siguiente toma. Cuando suena (DoseAlarmReceiver) se muestra la
+ * Programa una alarma por horario: la de su siguiente evento. Cuando suena (DoseAlarmReceiver) se muestra la
  * notificación y se vuelve a llamar a [rescheduleAll], que programa la siguiente.
+ *
+ * El siguiente evento de un horario es el más próximo entre:
+ * - la siguiente toma (a su hora), y
+ * - si la última toma sigue pendiente, su re-aviso (a los 15 y 30 min) o el momento de marcarla como olvidada
+ *   (a los 45 min). Ver [ReminderPlanner].
  *
  * Se llama también al arrancar la app, tras cada cambio local, tras sincronizar y al reiniciar el teléfono
  * o cambiar la hora (BootReceiver), porque Android borra las alarmas al reiniciar.
@@ -41,6 +49,7 @@ class AlarmScheduler(
     suspend fun rescheduleAll() = withContext(Dispatchers.IO) {
         mutex.withLock {
             val medications = database.medicationDao().getAll().map { it.toDomain() }.associateBy { it.id }
+            val intakes = database.intakeDao()
             val schedules = database.scheduleDao().getAll().map { it.toDomain() }
             val zone = ZoneId.systemDefault()
             val instant = now()
@@ -48,8 +57,28 @@ class AlarmScheduler(
             val scheduled = mutableSetOf<String>()
             for (schedule in schedules) {
                 val medication = medications[schedule.medicationId] ?: continue
-                val next = DoseCalculator.nextOccurrence(schedule, medication, instant, zone) ?: continue
-                setAlarm(DoseRef(medication.id, schedule.id, next.toEpochMilli()), schedule.id)
+                var event: Pair<DoseRef, Instant>? = null
+
+                // ¿La última toma sigue pendiente y aún está dentro de los 45 minutos? Entonces toca su re-aviso.
+                val previous = DoseCalculator.previousOccurrence(schedule, medication, instant, zone)
+                if (previous != null && Duration.between(previous, instant) < ReminderPlanner.MISSED_AFTER) {
+                    val recorded = intakes.findBySlot(medication.id, previous.toEpochMilli())
+                        ?.takeIf { it.syncState != SyncState.PENDING_DELETE } != null
+                    if (!recorded) {
+                        ReminderPlanner.nextStep(previous, instant)?.let { step ->
+                            event = DoseRef(medication.id, schedule.id, previous.toEpochMilli(), step.attempt) to step.at
+                        }
+                    }
+                }
+
+                val next = DoseCalculator.nextOccurrence(schedule, medication, instant, zone)
+                val current = event
+                if (next != null && (current == null || next.isBefore(current.second))) {
+                    event = DoseRef(medication.id, schedule.id, next.toEpochMilli()) to next
+                }
+
+                val (dose, at) = event ?: continue
+                setAlarm(dose, at, schedule.id)
                 scheduled += schedule.id
             }
 
@@ -67,14 +96,14 @@ class AlarmScheduler(
         }
     }
 
-    private fun setAlarm(dose: DoseRef, scheduleId: String) {
+    private fun setAlarm(dose: DoseRef, atInstant: Instant, scheduleId: String) {
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             0,
             dose.putInto(alarmIntent(scheduleId)),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val at = dose.scheduledAtMillis
+        val at = atInstant.toEpochMilli()
         try {
             if (canScheduleExact()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent)

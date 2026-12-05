@@ -14,7 +14,7 @@ import java.time.Instant
 
 fun LinkCodeDto.toDomain() = LinkCode(code, Instant.parse(expiresAt))
 
-fun LinkedUserDto.toDomain() = LinkedUser(id, displayName, email, Instant.parse(linkedAt))
+fun LinkedUserDto.toDomain() = LinkedUser(id, displayName, email, Instant.parse(linkedAt), phone)
 
 /** null si la API envía un estado desconocido (se ignora esa fila). */
 fun PatientIntakeDto.toDomainOrNull(): PatientIntake? {

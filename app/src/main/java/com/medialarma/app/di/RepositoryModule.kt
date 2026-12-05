@@ -10,6 +10,7 @@ import com.medialarma.app.data.repository.AuthRepositoryImpl
 import com.medialarma.app.data.repository.BuildConfigTesterAccountSource
 import com.medialarma.app.data.repository.CareRepositoryImpl
 import com.medialarma.app.data.repository.ContactRepositoryImpl
+import com.medialarma.app.data.alarm.DoseNotifier
 import com.medialarma.app.data.repository.IntakeRepositoryImpl
 import com.medialarma.app.data.repository.MedicationPhotoRepositoryImpl
 import com.medialarma.app.data.repository.MedicationRepositoryImpl
@@ -76,8 +77,11 @@ abstract class RepositoryModule {
             ScheduleRepositoryImpl(database, changes)
 
         @Provides @Singleton
-        fun intakeRepository(database: AppDatabase, changes: LocalChangeListener): IntakeRepository =
-            IntakeRepositoryImpl(database, changes)
+        fun intakeRepository(
+            database: AppDatabase,
+            changes: LocalChangeListener,
+            notifier: DoseNotifier
+        ): IntakeRepository = IntakeRepositoryImpl(database, changes, notifier)
 
         @Provides @Singleton
         fun profileRepository(api: MediAlarmaApi, errors: ApiErrorParser, session: SessionManager): ProfileRepository =

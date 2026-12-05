@@ -1,5 +1,14 @@
 package com.medialarma.app.presentation.history
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.medialarma.app.presentation.common.BannerKind
+import com.medialarma.app.presentation.common.MaBanner
+import com.medialarma.app.presentation.common.MaButton
+import com.medialarma.app.presentation.common.MaButtonStyle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +72,19 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
         onPauseOrDispose { }
     }
 
+    // Cuando el PDF está listo se abre el menú de compartir (WhatsApp, correo, Drive...).
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.report_share_title)
+    LaunchedEffect(Unit) {
+        viewModel.reports.collect { uri ->
+            val send = Intent(Intent.ACTION_SEND)
+                .setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, Uri.parse(uri))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(Intent.createChooser(send, shareTitle))
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -76,6 +98,20 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             item { RangeSelector(state.range, viewModel::onRangeSelected) }
 
             item { StatsCard(state.adherence, state.isLoadingStats) }
+
+            item {
+                MaButton(
+                    text = stringResource(R.string.action_doctor_report),
+                    onClick = viewModel::onExportReport,
+                    loading = state.isExportingReport,
+                    style = MaButtonStyle.Secondary,
+                    icon = Icons.Filled.PictureAsPdf,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (state.reportError) {
+                item { MaBanner(text = stringResource(R.string.report_error), kind = BannerKind.Error) }
+            }
 
             item { SectionTitle(stringResource(R.string.history_list_title)) }
             when {

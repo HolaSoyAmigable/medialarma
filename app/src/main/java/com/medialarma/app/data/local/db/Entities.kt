@@ -33,7 +33,14 @@ data class MedicationEntity(
     val active: Boolean,
     val syncState: String,
     /** Fecha (texto ISO de la API) de la foto que tiene el servidor; null si no tiene. Agregado en la versión 2. */
-    val photoUpdatedAt: String? = null
+    val photoUpdatedAt: String? = null,
+    // Versión 3: inventario, "según necesidad" e instrucciones.
+    val stock: Int? = null,
+    val refillThreshold: Int? = null,
+    val asNeeded: Boolean = false,
+    val maxDailyDoses: Int? = null,
+    /** Códigos separados por coma, por ejemplo "WITH_FOOD,BEFORE_BED". */
+    val instructions: String = ""
 )
 
 @Entity(tableName = "schedules", indices = [Index("medicationId")])

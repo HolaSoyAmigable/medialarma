@@ -51,3 +51,13 @@ class CaptureMedicationPhotoUseCase @Inject constructor(
 class CloseCameraUseCase @Inject constructor(private val camera: CameraRepository) {
     operator fun invoke() = camera.close()
 }
+
+/** "Compré más": suma pastillas al inventario (si no llevaba cuenta, empieza a llevarla). */
+class RestockMedicationUseCase @Inject constructor(private val medications: MedicationRepository) {
+    suspend operator fun invoke(medicationId: String, units: Int) {
+        if (units <= 0) return
+        val medication = medications.getMedication(medicationId) ?: return
+        val stock = ((medication.stock ?: 0) + units).coerceAtMost(Medication.STOCK_MAX)
+        medications.saveMedication(medication.copy(stock = stock))
+    }
+}

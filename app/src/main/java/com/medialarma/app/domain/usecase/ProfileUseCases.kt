@@ -10,8 +10,8 @@ class GetProfileUseCase @Inject constructor(private val profile: ProfileReposito
 }
 
 class UpdateProfileUseCase @Inject constructor(private val profile: ProfileRepository) {
-    suspend operator fun invoke(displayName: String, timezone: String): Result<User> =
-        profile.updateProfile(displayName, timezone)
+    suspend operator fun invoke(displayName: String, timezone: String, phone: String? = null): Result<User> =
+        profile.updateProfile(displayName, timezone, phone)
 }
 
 class DeleteAccountUseCase @Inject constructor(private val profile: ProfileRepository) {

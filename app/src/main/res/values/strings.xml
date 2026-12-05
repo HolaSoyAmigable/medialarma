@@ -312,4 +312,86 @@
     <string name="patient_alert_skipped">Omitió %1$s de las %2$s</string>
     <string name="patient_alert_missed">Olvidó %1$s de las %2$s</string>
     <string name="patient_alert_hint">Hoy. Puedes llamarle para confirmar.</string>
+
+    <!-- ===================== Inventario, re-aviso, según necesidad, instrucciones, reporte, llamar ===================== -->
+    <string name="notif_title_reminder">Recordatorio: aún no registras %1$s</string>
+    <string name="notif_stock_channel_name">Resurtir medicamentos</string>
+    <string name="notif_stock_channel_description">Avisa cuando a un medicamento le quedan pocas pastillas.</string>
+    <string name="notif_stock_title">Quedan pocas pastillas</string>
+    <plurals name="notif_stock_low">
+        <item quantity="one">Queda %1$d de %2$s. Compra más pronto.</item>
+        <item quantity="other">Quedan %1$d de %2$s. Compra más pronto.</item>
+    </plurals>
+    <string name="notif_stock_empty">Se terminó %1$s. Compra más y actualiza el inventario.</string>
+
+    <string name="instruction_with_food">Con alimentos</string>
+    <string name="instruction_empty_stomach">En ayunas</string>
+    <string name="instruction_before_bed">Antes de dormir</string>
+    <string name="instruction_with_water">Con mucha agua</string>
+    <string name="instruction_no_dairy">No con leche</string>
+    <string name="medication_instructions_label">¿Cómo se toma? (opcional)</string>
+
+    <string name="medication_as_needed">Solo cuando lo necesito</string>
+    <string name="medication_as_needed_hint">Sin horarios ni alarmas: registras cada toma con \"Tomé una ahora\".</string>
+    <string name="field_max_daily">Máximo al día (opcional)</string>
+    <string name="field_max_daily_helper">Te avisamos si ya llegaste al límite</string>
+    <string name="error_max_daily">Debe ser un número de 1 a 24</string>
+    <string name="medication_as_needed_chip">Según necesidad</string>
+    <string name="medication_as_needed_detail">Se toma solo cuando se necesita, sin horarios.</string>
+
+    <string name="medication_stock_title">Inventario (opcional)</string>
+    <string name="field_stock">Pastillas en la caja</string>
+    <string name="field_stock_helper">Se descuenta una con cada toma</string>
+    <string name="field_refill_threshold">Avisarme cuando queden</string>
+    <string name="error_stock">Debe ser un número de 0 a 9999</string>
+    <string name="error_refill_threshold">Debe ser un número de 0 a 999</string>
+    <plurals name="stock_left">
+        <item quantity="one">Queda %1$d</item>
+        <item quantity="other">Quedan %1$d</item>
+    </plurals>
+    <string name="stock_empty">Se terminó</string>
+    <string name="field_stock_label">Inventario</string>
+    <string name="action_restock">Compré más</string>
+    <string name="restock_title">¿Cuántas pastillas compraste?</string>
+    <string name="restock_field">Pastillas nuevas</string>
+    <string name="action_add_to_stock">Sumar al inventario</string>
+
+    <string name="today_as_needed_title">Solo cuando lo necesitas</string>
+    <string name="action_took_one">Tomé una ahora</string>
+    <string name="today_as_needed_count">Hoy: %1$d</string>
+    <string name="today_as_needed_count_max">Hoy: %1$d de %2$d</string>
+    <string name="today_as_needed_limit">Ya llegaste al máximo de hoy. Si lo necesitas, consulta a tu médico.</string>
+    <string name="today_as_needed_last">Última: %1$s</string>
+
+    <string name="field_phone">Teléfono (opcional)</string>
+    <string name="field_phone_helper">Solo lo ven tus cuidadores, para poder llamarte</string>
+    <string name="error_phone">Escribe un teléfono válido, por ejemplo 961 123 4567</string>
+    <string name="action_call">Llamar</string>
+    <string name="action_call_named">Llamar a %1$s</string>
+
+    <string name="action_doctor_report">Reporte para el médico (PDF)</string>
+    <string name="report_share_title">Compartir reporte</string>
+    <string name="report_error">No se pudo crear el reporte. Intenta de nuevo.</string>
+    <string name="report_title">Reporte de medicamentos · MediAlarma</string>
+    <string name="report_patient">Paciente: %1$s</string>
+    <string name="report_period">Periodo: %1$s al %2$s</string>
+    <string name="report_generated">Generado el %1$s</string>
+    <string name="report_section_adherence">Cumplimiento</string>
+    <string name="report_adherence_total">Cumplimiento general: %1$s</string>
+    <string name="report_adherence_counts">Tomadas: %1$d · Omitidas: %2$d · Olvidadas: %3$d</string>
+    <string name="report_adherence_row">%1$s: %2$s (%3$d de %4$d)</string>
+    <string name="report_section_medications">Medicamentos</string>
+    <string name="report_schedule">Horario: %1$s</string>
+    <string name="report_as_needed">Solo cuando lo necesita%2$s. Tomas en el periodo: %1$d</string>
+    <string name="report_as_needed_max"> (máximo %1$d al día)</string>
+    <string name="report_instructions">Indicaciones: %1$s</string>
+    <string name="report_stock">Pastillas en existencia: %1$d</string>
+    <string name="report_dates_range">Del %1$s al %2$s</string>
+    <string name="report_dates_open">Desde el %1$s</string>
+    <string name="report_notes">Notas: %1$s</string>
+    <string name="report_section_not_taken">Tomas no realizadas</string>
+    <string name="report_not_taken_none">Ninguna en este periodo.</string>
+    <string name="report_not_taken_more">… y %1$d más.</string>
+    <string name="report_disclaimer">Reporte generado por MediAlarma con los registros del paciente. No sustituye la indicación médica.</string>
+    <string name="report_page">Página %1$d</string>
 </resources>

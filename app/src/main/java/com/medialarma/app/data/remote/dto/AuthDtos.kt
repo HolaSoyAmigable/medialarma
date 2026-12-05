@@ -30,7 +30,8 @@ data class UserDto(
     val timezone: String,
     val createdAt: String,
     /** Las cuentas creadas antes de los roles no lo traen: son pacientes. */
-    val role: String = "PATIENT"
+    val role: String = "PATIENT",
+    val phone: String? = null
 )
 
 @Serializable
@@ -43,7 +44,12 @@ data class TokensDto(
 
 /** Cuerpo de PUT /users/me: los dos campos son obligatorios. */
 @Serializable
-data class UpdateProfileRequestDto(val displayName: String, val timezone: String)
+data class UpdateProfileRequestDto(
+    val displayName: String,
+    val timezone: String,
+    /** null o vacío borra el teléfono. */
+    val phone: String? = null
+)
 
 @Serializable
 data class AuthResponseDto(val user: UserDto, val tokens: TokensDto)

@@ -9,5 +9,6 @@ fun UserDto.toDomain() = User(
     email = email,
     displayName = displayName,
     timezone = timezone,
-    role = Role.fromText(role) ?: Role.PATIENT
+    role = Role.fromText(role) ?: Role.PATIENT,
+    phone = phone
 )

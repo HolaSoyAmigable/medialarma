@@ -2,6 +2,8 @@ package com.medialarma.app.presentation.medications
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.PauseCircle
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +42,7 @@ import com.medialarma.app.presentation.common.MaCard
 import com.medialarma.app.presentation.common.MaTopBar
 import com.medialarma.app.presentation.common.ScreenPadding
 import com.medialarma.app.presentation.common.StatusChip
+import com.medialarma.app.presentation.common.StockChip
 import com.medialarma.app.presentation.theme.MediAlarmaTheme
 
 /**
@@ -85,6 +89,7 @@ fun MedicationListScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MedicationCard(medication: Medication, onClick: () -> Unit) {
     MaCard(onClick = onClick) {
@@ -97,13 +102,27 @@ private fun MedicationCard(medication: Medication, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!medication.active) {
-                    StatusChip(
-                        stringResource(R.string.medication_inactive),
-                        Icons.Filled.PauseCircle,
-                        MediAlarmaTheme.status.neutral,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
+                // Etiquetas: inactivo, "según necesidad" y quedan pocas pastillas.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
+                    if (!medication.active) {
+                        StatusChip(
+                            stringResource(R.string.medication_inactive),
+                            Icons.Filled.PauseCircle,
+                            MediAlarmaTheme.status.neutral
+                        )
+                    }
+                    if (medication.asNeeded) {
+                        StatusChip(
+                            stringResource(R.string.medication_as_needed_chip),
+                            Icons.Filled.TouchApp,
+                            MediAlarmaTheme.status.neutral
+                        )
+                    }
+                    StockChip(medication, onlyWhenLow = true)
                 }
             }
             Icon(

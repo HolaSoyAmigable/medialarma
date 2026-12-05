@@ -8,7 +8,9 @@ import com.medialarma.app.domain.usecase.FindDoseToConfirmUseCase
 import com.medialarma.app.domain.usecase.IsShakeAvailableUseCase
 import com.medialarma.app.domain.usecase.ObserveShakesUseCase
 import com.medialarma.app.domain.usecase.ObserveTodayUseCase
+import com.medialarma.app.domain.usecase.RecordAsNeededDoseUseCase
 import com.medialarma.app.domain.usecase.RecordDoseUseCase
+import com.medialarma.app.domain.usecase.UndoAsNeededDoseUseCase
 import com.medialarma.app.domain.usecase.UndoDoseUseCase
 import com.medialarma.app.presentation.today.TodayViewModel
 import com.medialarma.app.testutil.FakeIntakeRepository
@@ -54,7 +56,9 @@ class TodayViewModelTest {
         undoDose = UndoDoseUseCase(intakes),
         findDoseToConfirm = FindDoseToConfirmUseCase(time),
         observeShakes = ObserveShakesUseCase(motion),
-        isShakeAvailable = IsShakeAvailableUseCase(motion)
+        isShakeAvailable = IsShakeAvailableUseCase(motion),
+        recordAsNeeded = RecordAsNeededDoseUseCase(intakes, time),
+        undoAsNeeded = UndoAsNeededDoseUseCase(intakes)
     )
 
     @Test
